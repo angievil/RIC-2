@@ -691,9 +691,6 @@
       <h2 class="pcv__h pcv__h--lg">Experiencia profesional</h2>
       ${(m.exp || []).length ? m.exp.map(([c, o, p]) => cvItem(c, o, p)).join('') : '<p class="muted small">Sin registros.</p>'}
 
-      <h2 class="pcv__h pcv__h--lg">Campañas</h2>
-      ${(m.camp || []).length ? m.camp.map(([c, t, p, y, rl, res]) => { const R = RESULT[res] || RESULT.wip; return cvItem(c, `${t} · Rol: ${rl}`, `${y} · ${p}`, `<span class="res ${R[1]}">${R[0]}</span>`); }).join('') + `<p class="small muted" style="margin-top:14px">${icon('shield', 'ico--sm')} Campañas verificadas por Goberna durante el proceso de admisión.</p>` : '<p class="muted small">Este consultor ingresó por la vía de estudiantes y aún no registra campañas.</p>'}
-
       <h2 class="pcv__h pcv__h--lg">Publicaciones</h2>
       ${(m.pubs || []).length ? m.pubs.map(([t, d, a]) => cvItem(t, `Columna en Goberna · ${AREA[a] ? AREA[a].name : ''}`, fmtDate(d, { day: 'numeric', month: 'short', year: 'numeric' }))).join('') : '<p class="muted small">Aún no hay publicaciones.</p>'}
     </div>
@@ -715,9 +712,6 @@
           <button data-copy="${esc(url)}" aria-label="Copiar enlace" title="Copiar enlace">${icon('link')}</button>
         </div>
       </div>
-      <h2 class="pcv__h">Credencial</h2>
-      ${cred(m, { small: true })}
-      <div class="verified-line">${icon('shield')}Credencial activa<a href="#/verificar/${esc(m.code)}">Verificar</a></div>
     </aside>
   </div>
 </section>

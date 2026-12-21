@@ -1759,3 +1759,9 @@ body[data-route="expediente"] { background: #e9edf2; }
 .pcv__main .small .ico { display: inline-block; vertical-align: -2px; }
 .pcv__avatar { height: 168px; aspect-ratio: 1; }
 .pcv__avatar > img:not(.pcv__flag) { position: absolute; inset: 0; }
+
+/* ---------- Franja de convocatoria: oscura y elegante ---------- */
+.cohort { background: linear-gradient(90deg, #051222 0%, #0a1f35 50%, #051222 100%); color: var(--gold); border-top: 1px solid rgba(227, 180, 63, .45); border-bottom: 1px solid rgba(227, 180, 63, .45); }
+.cohort__in--solo { min-height: 50px; }
+.cohort__tag { color: var(--gold-l); font-weight: 600; letter-spacing: .3em; font-size: 11px; }
+.cohort__tag::before { background: var(--gold); box-shadow: 0 0 0 4px rgba(227, 180, 63, .22), 0 0 14px rgba(227, 180, 63, .7); }
