@@ -1765,3 +1765,81 @@ body[data-route="expediente"] { background: #e9edf2; }
 .cohort__in--solo { min-height: 50px; }
 .cohort__tag { color: var(--gold-l); font-weight: 600; letter-spacing: .3em; font-size: 11px; }
 .cohort__tag::before { background: var(--gold); box-shadow: 0 0 0 4px rgba(227, 180, 63, .22), 0 0 14px rgba(227, 180, 63, .7); }
+/* ==========================================================================
+   Móvil (≤ 720px) · solo afecta a pantallas pequeñas
+   ========================================================================== */
+@media (max-width: 720px) {
+  /* Portada: sin el bloque dorado bajo el logo y más compacta */
+  .hero2 { min-height: 0; padding: calc(var(--topbar) + 18px) 0 52px; }
+  .hero2__brand { gap: 12px; }
+  .hero2__emblem { width: 54px; height: auto; }
+  .hero2__sep { width: 56px; height: 2px; min-height: 0; align-self: center; }
+  .hero2__title { font-size: clamp(24px, 7.4vw, 32px); }
+  .hero2__title span { margin-bottom: 8px; }
+  .hero2__lead { margin-top: 14px; font-size: 16px; }
+  .hero2__actions { margin-top: 20px; gap: 10px; }
+  .hero2__actions .btn--lg { padding-top: 14px; padding-bottom: 14px; }
+  .hero3__in { padding-top: 8px; gap: 20px; }
+  .hero3__title { font-size: 26px; }
+  .hero3__theme { font-size: 16px; }
+  .hero3__facts { gap: 6px 16px; margin-top: 14px; font-size: 14px; }
+  .hero3__art { display: none; }
+  .hslider__dots { bottom: 16px; }
+
+  /* Por qué ser parte: compacto, 2×2 sin descripciones */
+  .why { padding: 40px 0 44px; }
+  .why__in { gap: 22px; }
+  .why__title { font-size: 26px; }
+  .why__lead > p { margin-top: 10px; font-size: 15px; }
+  .why__stats { margin-top: 16px; }
+  .why__stats li { padding: 12px 8px 0 0; }
+  .why__stats li + li { padding-left: 12px; }
+  .why__stats b { font-size: 24px; }
+  .why__stats span { font-size: 11.5px; }
+  .why__grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .why__card { padding: 14px 14px 13px; border-radius: 16px; }
+  .why__ico { width: 34px; height: 34px; }
+  .why__ico .ico { width: 18px; height: 18px; }
+  .why__card h3 { margin-top: 10px; font-size: 13.5px; }
+  .why__card p { display: none; }
+
+  /* Áreas: lista de una columna, nombre a la izquierda y cantidad a la derecha */
+  .section--compact { padding: 40px 0; }
+  .section--compact .section__head { margin-bottom: 20px; }
+  .areas2--compact { gap: 8px; }
+  .areas2--compact .area2 { flex: 1 1 100%; width: 100%; min-width: 0; padding: 9px 14px; gap: 12px; border-radius: 14px; }
+  .areas2--compact .area2__ico { width: 38px; height: 38px; }
+  .areas2--compact .area2__ico .ico { width: 20px; height: 20px; }
+  .areas2--compact .area2__txt { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+  .areas2--compact .area2 h3 { font-size: 13.5px; }
+  .areas2--compact .area2__n { margin: 0; white-space: nowrap; font-size: 10px; }
+
+  /* Membresía: planes en carrusel horizontal y avisos más pequeños */
+  .tiers--compact { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 14px 20px 10px; margin: 0 -20px; scrollbar-width: none; }
+  .tiers--compact::-webkit-scrollbar { display: none; }
+  .tiers--compact .tier { flex: 0 0 80%; scroll-snap-align: center; padding: 20px 18px 18px; }
+  .tiers--compact .tier__feats li:nth-child(n+4):not(.tier__more) { display: none; }
+  .tiers--compact .tier__req { display: none; }
+  .section--compact .fees { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .section--compact .fee { padding: 12px 14px; }
+  .section--compact .fee p { display: none; }
+  .section--compact .fee__k { font-size: 9.5px; letter-spacing: .1em; }
+  .section--compact .fee--note { grid-column: 1 / -1; }
+  .section--compact .fee--note p { display: block; font-size: 12.5px; }
+  .section--compact .section__head--center .lead { font-size: 14.5px; margin-top: 10px; }
+}
+@media (max-width: 720px) {
+  /* Slide del foro */
+  .hero3__kicker { padding: 7px 12px; border-radius: 12px; font-size: 10px; line-height: 1.4; letter-spacing: .12em; }
+  /* Perfil: banda superior ordenada y avatar más pequeño */
+  .pban { height: 120px; padding-top: 14px; }
+  .pban__in { align-items: center; }
+  .pban .crumbs a:nth-of-type(2), .pban .crumbs span { display: none; }
+  .pban__brand { margin-top: 0; gap: 8px; font-size: 17px; }
+  .pban__brand .emblem { width: 24px; }
+  .pcv__avatar { width: 132px; height: 132px; margin-top: -66px; font-size: 40px; }
+  .pcv__flag, .pcv__avatar img.pcv__flag { width: 32px; height: 32px; }
+  .pcv__name { margin-top: 18px; font-size: 25px; }
+  .pcv__h--lg { font-size: 22px; }
+  .pcv__main .pcv__h--lg:not(:first-child) { margin-top: 34px; }
+}

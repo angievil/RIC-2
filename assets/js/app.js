@@ -162,7 +162,7 @@
         <p class="tier__desc">${esc(t.desc)}</p>
         <div class="tier__price"><small>US$</small><b>${price.toLocaleString('en-US')}</b><span class="tier__per">/ año</span></div>
         <div class="tier__save">Pago anual</div>
-        <ul class="tier__feats">${feats.map((f, i) => `<li class="${i === 0 && /^Todo/.test(f) ? 'is-head' : ''}">${i === 0 && /^Todo/.test(f) ? '' : icon('check')}${esc(f)}</li>`).join('')}${more > 0 ? `<li class="tier__more">+ ${more} beneficios más</li>` : ''}</ul>
+        <ul class="tier__feats">${feats.map((f, i) => `<li class="${i === 0 && /^Todo/.test(f) ? 'is-head' : ''}">${i === 0 && /^Todo/.test(f) ? '' : icon('check')}${esc(f)}</li>`).join('')}${more > 0 ? `<li class="tier__more">+ ${more} beneficio${more > 1 ? 's' : ''} más</li>` : ''}</ul>
         <div class="tier__req">${icon(t.invite ? 'lock' : 'shield')}<span>${esc(t.req)}</span></div>
         ${cta}
       </article>`;
