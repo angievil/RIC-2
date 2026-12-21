@@ -639,6 +639,7 @@
   /* ======================================================================
      PERFIL
      ====================================================================== */
+  const cvItem = (t, sub, when, extra = '') => `<div class="cv-item"><h4>${esc(t)}</h4>${sub ? `<p>${esc(sub)}</p>` : ''}${when ? `<span class="cv-item__when">${esc(when)}</span>` : ''}${extra}</div>`;
   const Profile = {
     title: (seg) => { const m = findMember(seg[1]); return m ? m.name : 'Perfil'; },
     tab: 'perfil',
@@ -655,62 +656,69 @@
         ['mail', 'Correo', `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(url)}`]
       ];
       return `<div data-view="profile">
-<section class="phero on-dark">
-  <div class="container">
+<section class="pban on-dark">
+  <div class="container pban__in">
     <div class="crumbs"><a href="#/directorio">${icon('back', 'ico--sm')}</a><a href="#/directorio">Directorio</a><span>/</span><span>${esc(m.name)}</span></div>
-    <div class="phero__grid">
-      <div class="phero__photo" data-tone="${tone(m.id)}">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`}</div>
-      <div class="phero__id">
-        <div class="phero__tags">
-          <span class="phero__lvl phero__lvl--${m.level}">${esc(TIER[m.level].name)}</span>
-          ${m.alumni ? `<span class="phero__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}
-        </div>
-        <h1 class="phero__name"><span>${esc(splitName(m.name)[0])}</span> <b>${esc(splitName(m.name)[1])}${icon('seal')}</b></h1>
-        <div class="phero__title">${esc(m.title)}</div>
-        <ul class="phero__meta">
-          <li>${icon('pin')}${esc(m.city)}, ${esc(m.country)}</li>
-          <li>${icon('globe')}${esc(m.nat)}</li>
-          <li>${icon('cal')}Miembro desde ${esc(m.since)}</li>
-          <li class="mono-num">${icon('shield')}CC ${esc(m.code)}</li>
-        </ul>
-      </div>
-      <div class="phero__cred">
-        ${cred(m, { small: true })}
-        <div class="verified-line verified-line--dark">${icon('shield')}Credencial activa<a href="#/verificar/${esc(m.code)}">Verificar</a></div>
-      </div>
-    </div>
+    <div class="pban__brand">${emblem()}<i></i><span>GOBERNA</span></div>
   </div>
 </section>
-<section class="container pbody">
-  <div class="panel">
-    <div class="pbody__grid">
-      <div class="pbody__main">
-        <span class="eyebrow">Perfil profesional</span>
-        <p class="profile__bio">${esc(m.bio)}</p>
-        <div class="profile__actions">
-          <button class="btn btn--gold" data-lead="${esc(m.id)}">${icon('send')}Solicitar a través de Goberna</button>
-          <button class="btn btn--line" data-recommend="${esc(m.id)}">${icon('award')}Recomendar</button>
-          <div class="share">
-            ${share.map(([i, l, h]) => `<a href="${h}" target="_blank" rel="noopener" aria-label="Compartir en ${l}" title="Compartir en ${l}">${icon(i)}</a>`).join('')}
-            <button data-copy="${esc(url)}" aria-label="Copiar enlace" title="Copiar enlace">${icon('link')}</button>
-          </div>
+<section class="pcv-wrap">
+  <div class="container pcv">
+    <aside class="pcv__left">
+      <div class="pcv__avatar" data-tone="${tone(m.id)}">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`}${flag(m.country, 'pcv__flag')}</div>
+      <h1 class="pcv__name">${esc(m.name)}${icon('seal')}</h1>
+      <div class="pcv__tags"><span class="pcv__lvl pcv__lvl--${m.level}">${esc(TIER[m.level].name)}</span>${m.alumni ? `<span class="pcv__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}</div>
+      <div class="pcv__role">${esc(m.title)}</div>
+      <ul class="pcv__meta">
+        <li>${icon('pin')}${esc(m.city)}, ${esc(m.country)}</li>
+        <li>${icon('globe')}Nacionalidad ${esc(m.nat)}</li>
+        <li>${icon('cal')}Miembro desde ${esc(m.since)}</li>
+        <li class="mono-num">${icon('shield')}CC ${esc(m.code)}</li>
+      </ul>
+      <h2 class="pcv__h">Idiomas</h2>
+      <div class="chips pcv__chips">${(m.langs || []).map((l) => `<span class="chip">${esc(l)}</span>`).join('')}</div>
+      <h2 class="pcv__h">Formación profesional</h2>
+      ${(m.edu || []).length ? m.edu.map(([t, i, y]) => cvItem(t, i, y)).join('') : '<p class="muted small">Sin registros.</p>'}
+    </aside>
+
+    <div class="pcv__main">
+      <h2 class="pcv__h pcv__h--lg">Resumen profesional</h2>
+      <p class="pcv__bio">${esc(m.bio)}</p>
+
+      <h2 class="pcv__h pcv__h--lg">Áreas de especialización</h2>
+      <div class="pcv__areas">${m.areas.map((a) => { const i = D.areas.findIndex((x) => x.id === a); return `<div class="pcv__area"><span>${String(i + 1).padStart(2, '0')}</span><div><h4>${esc(AREA[a].name)}</h4><p>${esc(AREA[a].desc)}</p></div></div>`; }).join('')}</div>
+
+      <h2 class="pcv__h pcv__h--lg">Experiencia profesional</h2>
+      ${(m.exp || []).length ? m.exp.map(([c, o, p]) => cvItem(c, o, p)).join('') : '<p class="muted small">Sin registros.</p>'}
+
+      <h2 class="pcv__h pcv__h--lg">Campañas</h2>
+      ${(m.camp || []).length ? m.camp.map(([c, t, p, y, rl, res]) => { const R = RESULT[res] || RESULT.wip; return cvItem(c, `${t} · Rol: ${rl}`, `${y} · ${p}`, `<span class="res ${R[1]}">${R[0]}</span>`); }).join('') + `<p class="small muted" style="margin-top:14px">${icon('shield', 'ico--sm')} Campañas verificadas por Goberna durante el proceso de admisión.</p>` : '<p class="muted small">Este consultor ingresó por la vía de estudiantes y aún no registra campañas.</p>'}
+
+      <h2 class="pcv__h pcv__h--lg">Publicaciones</h2>
+      ${(m.pubs || []).length ? m.pubs.map(([t, d, a]) => cvItem(t, `Columna en Goberna · ${AREA[a] ? AREA[a].name : ''}`, fmtDate(d, { day: 'numeric', month: 'short', year: 'numeric' }))).join('') : '<p class="muted small">Aún no hay publicaciones.</p>'}
+    </div>
+
+    <aside class="pcv__right">
+      ${m.linkedin ? `<a class="li-btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener">
+        <span class="li-btn__ico">${icon('linkedin')}</span>
+        <span class="li-btn__txt"><b>${m.alumni ? 'Alumni Goberna en LinkedIn' : 'Ver perfil en LinkedIn'}</b><small>${m.alumni ? 'Formado en la Escuela de Gobierno · ' : ''}Conectar con ${esc(m.name.split(' ')[0])}</small></span>
+        ${icon('arrow')}
+      </a>` : ''}
+      <h2 class="pcv__h">Habilidades</h2>
+      <div class="chips pcv__chips">${(m.skills || []).length ? m.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('') : '<span class="muted small">Sin registros.</span>'}</div>
+      <h2 class="pcv__h">Contáctame</h2>
+      <div class="pcv__contact">
+        <button class="btn btn--gold btn--block" data-lead="${esc(m.id)}">${icon('send')}Solicitar a través de Goberna</button>
+        <button class="btn btn--line btn--block" data-recommend="${esc(m.id)}">${icon('award')}Recomendar</button>
+        <div class="share share--row">
+          ${share.map(([i, l, h]) => `<a href="${h}" target="_blank" rel="noopener" aria-label="Compartir en ${l}" title="Compartir en ${l}">${icon(i)}</a>`).join('')}
+          <button data-copy="${esc(url)}" aria-label="Copiar enlace" title="Copiar enlace">${icon('link')}</button>
         </div>
       </div>
-      <aside class="pbody__side">
-        ${m.linkedin ? `<a class="li-card" href="${esc(m.linkedin)}" target="_blank" rel="noopener">
-          <span class="li-card__ico">${icon('linkedin')}</span>
-          <span class="li-card__txt"><b>${m.alumni ? 'Alumni Goberna en LinkedIn' : 'Perfil en LinkedIn'}</b><small>${m.alumni ? 'Formado en la Escuela de Gobierno · ' : ''}Ver perfil de ${esc(m.name.split(' ')[0])}</small></span>
-          ${icon('arrow')}
-        </a>` : ''}
-        <div class="kv"><h4>Idiomas</h4><div class="chips">${(m.langs || []).map((l) => `<span class="chip">${esc(l)}</span>`).join('')}</div></div>
-        ${(m.skills || []).length ? `<div class="kv"><h4>Habilidades</h4><div class="chips">${m.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('')}</div></div>` : ''}
-      </aside>
-    </div>
-    <div class="tabs" role="tablist" style="padding:0 20px">
-      ${[['perfil', 'Especialización'], ['formacion', 'Formación'], ['trayectoria', 'Trayectoria'], ['campanas', `Campañas (${(m.camp || []).length})`], ['publicaciones', `Publicaciones (${(m.pubs || []).length})`]]
-        .map(([id, l]) => `<button role="tab" data-tab="${id}" class="${id === 'perfil' ? 'is-active' : ''}">${l}</button>`).join('')}
-    </div>
-    <div class="tabpanel" data-tabpanel>${this.tabHTML('perfil')}</div>
+      <h2 class="pcv__h">Credencial</h2>
+      ${cred(m, { small: true })}
+      <div class="verified-line">${icon('shield')}Credencial activa<a href="#/verificar/${esc(m.code)}">Verificar</a></div>
+    </aside>
   </div>
 </section>
 <section class="section section--tight"><div class="container">
