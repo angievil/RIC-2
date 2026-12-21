@@ -264,7 +264,7 @@
     <div class="section__head section__head--center honor__head">
       <span class="honor__eyebrow">Salón de honor</span>
       <h2 class="section-title honor__title">Nuestros Estrategas</h2>
-      <p class="lead">Estrategas acreditados por mérito, con el sello de Goberna.</p>
+      <p class="lead">Acreditados por mérito, con el sello de Goberna.</p>
     </div>
     <div class="carousel" data-carousel>
       <button class="carousel__btn carousel__btn--prev" data-car="-1" aria-label="Anterior">${icon('back')}</button>
