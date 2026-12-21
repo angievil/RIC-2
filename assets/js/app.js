@@ -131,12 +131,11 @@
         <div class="ccard__banner" data-tone="${tone(m.id)}"><span class="ccard__lvl">${esc(TIER[m.level].short)}</span></div>
         <span class="ccard__avatar" data-tone="${tone(m.id)}">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : esc(initials(m.name))}</span>
         <div class="ccard__body">
-          ${area ? `<div class="ccard__area">${esc(area.name)}</div>` : ''}
           <h3 class="ccard__name"><span>${esc(first)}</span> <b>${esc(last)}</b></h3>
           <p class="ccard__title">${esc(m.title)}</p>
           ${m.alumni ? `<span class="ccard__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}
           <div class="ccard__meta">${flag(m.country)}<span>${esc(m.city)}, ${esc(m.country)}</span></div>
-          <div class="ccard__foot"><span class="ccard__code">CC ${esc(m.code)}</span><span class="ccard__go" aria-label="Ver perfil">${icon('arrow')}</span></div>
+          <div class="ccard__foot"><span class="ccard__more">Ver perfil</span><span class="ccard__go" aria-label="Ver perfil">${icon('arrow')}</span></div>
         </div>
       </a>
     </article>`;
@@ -149,7 +148,7 @@
 
   function tierCards(billing, compact) {
     return D.tiers.map((t) => {
-      const feats = compact ? t.features.slice(0, 4) : t.features;
+      const feats = compact ? t.features.slice(0, 3) : t.features;
       const more = compact ? t.features.length - feats.length : 0;
       const price = t.price;
       const cta = t.invite
@@ -264,8 +263,8 @@
   <div class="container">
     <div class="section__head section__head--center honor__head">
       <span class="honor__eyebrow">Salón de honor</span>
-      <h2 class="section-title honor__title">Nuestros Consultores</h2>
-      <p class="lead">Quienes ya forman parte de la Red Internacional de Consultores: estrategas acreditados por mérito, con el sello de Goberna.</p>
+      <h2 class="section-title honor__title">Nuestros Estrategas</h2>
+      <p class="lead">Estrategas acreditados por mérito, con el sello de Goberna.</p>
     </div>
     <div class="carousel" data-carousel>
       <button class="carousel__btn carousel__btn--prev" data-car="-1" aria-label="Anterior">${icon('back')}</button>
@@ -276,26 +275,17 @@
   </div>
 </section>
 
-<section class="why" id="por-que">
-  <div class="container why__in">
-    <div class="why__lead">
-      <span class="eyebrow">Por qué ser parte</span>
-      <h2 class="why__title">Postular ya es un logro.<br><b>Ser admitido, un honor.</b></h2>
-      <p>La Red reúne solo a consultores acreditados por mérito. Quien entra lleva el sello de Goberna.</p>
-      <ul class="why__stats">
-        <li><b>${D.cohort.seats}</b><span>cupos por cohorte</span></li>
-        <li><b>${new Set(ms.map((m) => m.country)).size}</b><span>países en la Red</span></li>
-        <li><b>${D.threshold}/100</b><span>puntaje mínimo</span></li>
-      </ul>
-    </div>
-    <div class="why__grid">
+<section class="why why--min" id="por-que">
+  <div class="container">
+    <h2 class="why__title">Postular ya es un logro. <b>Ser admitido, un honor.</b></h2>
+    <ul class="why__row">
       ${[
-        ['seal', 'Credencial y perfil verificado', 'Código CC único, verificable por cualquier cliente.'],
-        ['pen', 'Tribuna en Goberna', 'Publique como articulista con su firma y su código.'],
-        ['users', 'Visibilidad y clientes', 'Directorio internacional y derivación de solicitudes.'],
-        ['award', 'Hasta 50% en cursos Goberna', 'Y la insignia Alumni Goberna vinculada a su LinkedIn.']
-      ].map(([ic, t, p]) => `<div class="why__card"><span class="why__ico">${icon(ic)}</span><h3>${t}</h3><p>${p}</p></div>`).join('')}
-    </div>
+        ['seal', 'Credencial verificable'],
+        ['pen', 'Tribuna en Goberna'],
+        ['users', 'Visibilidad y clientes'],
+        ['award', 'Hasta 50% en cursos']
+      ].map(([ic, t]) => `<li><span class="why__ico">${icon(ic)}</span>${t}</li>`).join('')}
+    </ul>
   </div>
 </section>
 
@@ -303,7 +293,6 @@
   <div class="container spot">
     <div class="spot__video" data-spot>
       <div class="spot__poster">
-        <span class="spot__badge">Spot RIC</span>
         <button class="spot__play" data-play aria-label="Reproducir el spot">${icon('play')}</button>
         ${sp ? `<div class="spot__who">${mono(sp, 'md')}<span><b>${esc(sp.name)}</b><small>${esc(TIER[sp.level].name)} · ${esc(sp.country)}</small></span></div>` : ''}
       </div>
@@ -311,30 +300,19 @@
     <figure class="spot__quote">
       <span class="spot__mark" aria-hidden="true">“</span>
       <blockquote>${esc(D.spot.quote)}</blockquote>
-      ${sp ? `<figcaption><b>${esc(sp.name)}</b><span>${esc(sp.title)}</span></figcaption>` : ''}
       <a class="btn btn--gold" href="#/postular">Postular a la RIC</a>
     </figure>
   </div>
 </section>
-<section class="section section--compact">
+
+<section class="section section--compact section--areas">
   <div class="container">
     <div class="section__head section__head--center">
       <h2 class="section-title">Áreas de Especialización</h2>
     </div>
-    <div class="areas2 areas2--compact">
-      ${D.areas.map((a) => `<a class="area2" href="#/directorio?area=${a.id}" title="${esc(a.desc)}">
-        <span class="area2__ico">${icon(AREA_ICON[a.id] || 'shield')}</span>
-        <div class="area2__txt"><h3>${esc(a.name)}</h3>
-        <span class="area2__n">${areaCount(a.id)} consultores</span></div>
-      </a>`).join('')}
+    <div class="area-chips">
+      ${D.areas.map((a) => `<a href="#/directorio?area=${a.id}" title="${esc(a.desc)}">${esc(a.name)}</a>`).join('')}
     </div>
-  </div>
-</section>
-
-<section class="promo on-dark">
-  <div class="container promo__in">
-    <p class="promo__q">No todos ingresan. <b>Quienes lo hacen representan lo mejor de la consultoría política en Iberoamérica.</b></p>
-    <a class="btn btn--gold btn--lg btn--glow" href="#/postular">Quiero postular</a>
   </div>
 </section>
 
@@ -342,38 +320,22 @@
   <div class="container">
     <div class="section__head section__head--center">
       <h2 class="section-title">Membresía</h2>
-      <p class="lead">Postular ya es un logro. Tres niveles, una misma exigencia; la membresía solo se activa tras la admisión.</p>
+      <p class="lead">Tres niveles, una misma exigencia. Solo se paga tras la admisión.</p>
     </div>
     <div class="tiers tiers--compact" data-tiers>${tierCards(this.billing, true)}</div>
-    ${feesRow()}
-    <div style="text-align:center;margin-top:36px"><a class="arrow-link" href="#/membresia">Ver comparación completa ${icon('arrow')}</a></div>
+    <p class="fees-line">Derecho de postulación: <b>${usd(D.fees.externo.price)}</b> consultores externos · <b>${usd(D.fees.estudiante.price)}</b> estudiantes. Pago único.</p>
+    <div style="text-align:center;margin-top:18px"><a class="arrow-link" href="#/membresia">Ver comparación completa ${icon('arrow')}</a></div>
   </div>
 </section>
 
-<section class="section section--gray">
-  <div class="container clients">
-    <div>
-      <h2 class="section-title">¿Busca un estratega?<br>Goberna lo conecta.</h2>
-      <i class="ybar ybar--lg"></i>
-      <p class="lead">Cuéntenos su proyecto y le proponemos consultores acreditados según país, área y escala. Sin costo para quien solicita.</p>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px">
-        <button class="btn btn--navy" data-lead="">Solicitar un consultor</button>
-        <a class="btn btn--line" href="#/verificar">Verificar una credencial</a>
-      </div>
+<section class="section section--gray clients--min">
+  <div class="container container--narrow" style="text-align:center">
+    <h2 class="section-title">¿Busca un estratega? Goberna lo conecta.</h2>
+    <p class="lead">Cuéntenos su proyecto y le proponemos consultores acreditados. Sin costo para quien solicita.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px">
+      <button class="btn btn--navy" data-lead="">Solicitar un consultor</button>
+      <a class="btn btn--line" href="#/verificar">Verificar una credencial</a>
     </div>
-    <div class="csteps">
-      <div class="cstep"><h4>1. Describa su proyecto</h4><p>Tipo de elección o encargo, país, plazos y el perfil que necesita.</p></div>
-      <div class="cstep"><h4>2. Reciba perfiles acreditados</h4><p>En 48 horas hábiles Goberna le propone hasta tres consultores de la Red adecuados a su caso.</p></div>
-      <div class="cstep"><h4>3. Reúnase y decida</h4><p>Usted elige. La relación profesional se formaliza con el respaldo y el Código de Ética de la Red.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container container--narrow">
-    <div class="section__head section__head--center" style="margin-bottom:24px"><h2 class="section-title">Preguntas Frecuentes</h2></div>
-    ${faqHTML(3)}
-    <div style="text-align:center;margin-top:28px"><a class="btn btn--gold" href="#/postular">Postular a la RIC</a></div>
   </div>
 </section>
 </div>`;
@@ -663,56 +625,34 @@
   </div>
 </section>
 <section class="pcv-wrap">
-  <div class="container pcv">
+  <div class="container pcv pcv--min">
     <aside class="pcv__left">
       <div class="pcv__avatar" data-tone="${tone(m.id)}">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`}${flag(m.country, 'pcv__flag')}</div>
       <h1 class="pcv__name">${esc(m.name)}${icon('seal')}</h1>
       <div class="pcv__tags"><span class="pcv__lvl pcv__lvl--${m.level}">${esc(TIER[m.level].name)}</span>${m.alumni ? `<span class="pcv__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}</div>
       <div class="pcv__role">${esc(m.title)}</div>
-      <ul class="pcv__meta">
-        <li>${icon('pin')}${esc(m.city)}, ${esc(m.country)}</li>
-        <li>${icon('globe')}Nacionalidad ${esc(m.nat)}</li>
-        <li>${icon('cal')}Miembro desde ${esc(m.since)}</li>
-        <li class="mono-num">${icon('shield')}CC ${esc(m.code)}</li>
-      </ul>
-      <h2 class="pcv__h">Idiomas</h2>
-      <div class="chips pcv__chips">${(m.langs || []).map((l) => `<span class="chip">${esc(l)}</span>`).join('')}</div>
-      <h2 class="pcv__h">Formación profesional</h2>
-      ${(m.edu || []).length ? m.edu.map(([t, i, y]) => cvItem(t, i, y)).join('') : '<p class="muted small">Sin registros.</p>'}
+      <p class="pcv__where">${esc(m.city)}, ${esc(m.country)} · Miembro desde ${esc(m.since)}</p>
+      ${(m.langs || []).length ? `<p class="pcv__langs">${m.langs.map(esc).join(' · ')}</p>` : ''}
+      <div class="pcv__contact">
+        ${m.linkedin ? `<a class="li-btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener">
+          <span class="li-btn__ico">${icon('linkedin')}</span>
+          <span class="li-btn__txt"><b>${m.alumni ? 'Alumni Goberna en LinkedIn' : 'Ver perfil en LinkedIn'}</b><small>Conectar con ${esc(m.name.split(' ')[0])}</small></span>
+          ${icon('arrow')}
+        </a>` : ''}
+        <button class="btn btn--gold btn--block" data-lead="${esc(m.id)}">${icon('send')}Solicitar a través de Goberna</button>
+        <button class="btn btn--line btn--block" data-recommend="${esc(m.id)}">${icon('award')}Recomendar</button>
+      </div>
     </aside>
 
     <div class="pcv__main">
       <h2 class="pcv__h pcv__h--lg">Resumen profesional</h2>
       <p class="pcv__bio">${esc(m.bio)}</p>
+      <div class="pcv__chips pcv__chips--areas">${m.areas.map((a) => `<span class="chip chip--area">${esc(AREA[a].name)}</span>`).join('')}${(m.skills || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
 
-      <h2 class="pcv__h pcv__h--lg">Áreas de especialización</h2>
-      <div class="pcv__areas">${m.areas.map((a) => { const i = D.areas.findIndex((x) => x.id === a); return `<div class="pcv__area"><span>${String(i + 1).padStart(2, '0')}</span><div><h4>${esc(AREA[a].name)}</h4><p>${esc(AREA[a].desc)}</p></div></div>`; }).join('')}</div>
-
-      <h2 class="pcv__h pcv__h--lg">Experiencia profesional</h2>
-      ${(m.exp || []).length ? m.exp.map(([c, o, p]) => cvItem(c, o, p)).join('') : '<p class="muted small">Sin registros.</p>'}
-
-      <h2 class="pcv__h pcv__h--lg">Publicaciones</h2>
-      ${(m.pubs || []).length ? m.pubs.map(([t, d, a]) => cvItem(t, `Columna en Goberna · ${AREA[a] ? AREA[a].name : ''}`, fmtDate(d, { day: 'numeric', month: 'short', year: 'numeric' }))).join('') : '<p class="muted small">Aún no hay publicaciones.</p>'}
+      ${(m.exp || []).length ? `<h2 class="pcv__h pcv__h--lg">Experiencia</h2>${m.exp.slice(0, 3).map(([c, o, p]) => cvItem(c, o, p)).join('')}` : ''}
+      ${(m.edu || []).length ? `<h2 class="pcv__h pcv__h--lg">Formación</h2>${m.edu.slice(0, 3).map(([t, i, y]) => cvItem(t, i, y)).join('')}` : ''}
+      ${(m.pubs || []).length ? `<h2 class="pcv__h pcv__h--lg">Publicaciones</h2>${m.pubs.slice(0, 2).map(([t, d]) => cvItem(t, '', fmtDate(d, { day: 'numeric', month: 'short', year: 'numeric' }))).join('')}` : ''}
     </div>
-
-    <aside class="pcv__right">
-      ${m.linkedin ? `<a class="li-btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener">
-        <span class="li-btn__ico">${icon('linkedin')}</span>
-        <span class="li-btn__txt"><b>${m.alumni ? 'Alumni Goberna en LinkedIn' : 'Ver perfil en LinkedIn'}</b><small>${m.alumni ? 'Formado en la Escuela de Gobierno · ' : ''}Conectar con ${esc(m.name.split(' ')[0])}</small></span>
-        ${icon('arrow')}
-      </a>` : ''}
-      <h2 class="pcv__h">Habilidades</h2>
-      <div class="chips pcv__chips">${(m.skills || []).length ? m.skills.map((s) => `<span class="chip">${esc(s)}</span>`).join('') : '<span class="muted small">Sin registros.</span>'}</div>
-      <h2 class="pcv__h">Contáctame</h2>
-      <div class="pcv__contact">
-        <button class="btn btn--gold btn--block" data-lead="${esc(m.id)}">${icon('send')}Solicitar a través de Goberna</button>
-        <button class="btn btn--line btn--block" data-recommend="${esc(m.id)}">${icon('award')}Recomendar</button>
-        <div class="share share--row">
-          ${share.map(([i, l, h]) => `<a href="${h}" target="_blank" rel="noopener" aria-label="Compartir en ${l}" title="Compartir en ${l}">${icon(i)}</a>`).join('')}
-          <button data-copy="${esc(url)}" aria-label="Copiar enlace" title="Copiar enlace">${icon('link')}</button>
-        </div>
-      </div>
-    </aside>
   </div>
 </section>
 <section class="section section--tight"><div class="container">

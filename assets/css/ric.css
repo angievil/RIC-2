@@ -1843,3 +1843,63 @@ body[data-route="expediente"] { background: #e9edf2; }
   .pcv__h--lg { font-size: 22px; }
   .pcv__main .pcv__h--lg:not(:first-child) { margin-top: 34px; }
 }
+/* ==========================================================================
+   v5 · Minimalista (portada, tarjetas y perfiles con menos información)
+   ========================================================================== */
+/* Tarjeta: sin rótulo de área ni código; el pie solo invita a ver el perfil */
+.ccard__body { padding-top: 16px; }
+.ccard__name { margin-top: 0; }
+.ccard__foot { border-top: 0; padding-top: 4px; }
+.ccard__body .ccard__foot { margin-top: 16px; }
+.ccard__more { display: inline-flex; font: 700 11px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--n800); }
+
+/* Por qué ser parte: una frase y cuatro iconos */
+.why--min { padding: 52px 0 56px; text-align: center; }
+.why--min .why__title { margin: 0; font: 400 clamp(24px, 3vw, 36px)/1.2 var(--f-display); letter-spacing: -.02em; color: var(--n900); }
+.why--min .why__title b { font-weight: 800; display: inline; }
+.why__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 44px; margin: 30px 0 0; padding: 0; list-style: none; }
+.why__row li { display: inline-flex; align-items: center; gap: 12px; font: 600 14.5px/1.2 var(--f-display); color: var(--n900); }
+.why__row .why__ico { width: 42px; height: 42px; flex: none; }
+
+/* Áreas: solo nombres, en píldoras */
+.section--areas { padding: 48px 0 52px; background: var(--ivory); }
+.area-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.area-chips a { padding: 10px 18px; border-radius: 30px; background: #fff; border: 1px solid var(--line); font: 600 13px/1 var(--f-display); color: var(--n900); transition: background .2s, border-color .2s, transform .2s var(--ease); }
+.area-chips a:hover { border-color: var(--gold); background: var(--gold-50); transform: translateY(-2px); }
+
+/* Membresía */
+.fees-line { margin: 22px 0 0; text-align: center; font-size: 13.5px; color: var(--muted); }
+.fees-line b { color: var(--n900); }
+.clients--min { padding: 64px 0; }
+.clients--min .section-title { font-size: clamp(24px, 2.8vw, 34px); }
+.clients--min .lead { margin: 14px auto 0; max-width: 52ch; }
+
+/* Perfil mínimo: columna de identidad + contenido */
+.pcv--min { grid-template-columns: 330px minmax(0, 1fr); gap: 80px; }
+.pcv--min .pcv__where { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+.pcv--min .pcv__langs { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+.pcv--min .pcv__contact { margin-top: 26px; }
+.pcv--min .pcv__main .pcv__h--lg:first-child { margin-top: 0; }
+.pcv--min .pcv__main { padding-top: 40px; }
+.pcv--min .pcv__bio { max-width: 62ch; }
+.pcv__chips--areas { margin-top: 20px; }
+.pcv__chips--areas .chip { padding: 7px 14px; font-size: 12.5px; }
+.pcv__chips--areas .chip--area { background: var(--gold-50); border-color: rgba(184, 137, 26, .45); color: var(--n900); font-weight: 600; }
+.pcv--min .cv-item { margin-top: 14px; }
+.pcv--min .pcv__main .pcv__h--lg:not(:first-child) { font-size: 20px; margin-top: 40px; }
+.pcv--min .pcv__main .pcv__h--lg:first-child { font-size: 22px; }
+@media (max-width: 1060px) { .pcv--min { grid-template-columns: 1fr; gap: 6px; } }
+
+@media (max-width: 720px) {
+  .why--min { padding: 34px 0 36px; }
+  .why--min .why__title { font-size: 22px; }
+  .why__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-top: 20px; justify-items: start; text-align: left; }
+  .why__row li { font-size: 12.5px; gap: 8px; }
+  .why__row .why__ico { width: 34px; height: 34px; }
+  .section--areas { padding: 32px 0 34px; }
+  .area-chips { gap: 8px; }
+  .area-chips a { padding: 8px 13px; font-size: 12px; }
+  .clients--min { padding: 40px 0; }
+  .pcv--min .pcv__main .pcv__h--lg:not(:first-child) { margin-top: 30px; }
+}
+.spot__quote .btn { margin-top: 24px; }
