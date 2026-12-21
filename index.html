@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Internacional de Consultores · Goberna</title>
+<meta name="claude:search" content="Plataforma web de la Red Internacional de Consultores de Goberna: portada con los consultores acreditados, directorio con mapa, perfiles, planes de membresía y un formulario de postulación en siete pasos. Incluye seguimiento de la postulación, un expediente imprimible, el portal del miembro y un panel del comité de admisión. Diseño institucional azul y amarillo con datos de ejemplo.">
+<meta name="description" content="La Red Internacional de Consultores de Goberna: consultores y estrategas políticos acreditados por mérito, con credencial verificable.">
+<meta name="theme-color" content="#0a1f35">
+<link rel="icon" type="image/png" href="assets/img/goberna-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/ric.css">
+</head>
+<body>
+
+<!-- Sprite: emblema Goberna + iconografía lineal -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="emblem" viewBox="0 0 100 120">
+    <ellipse cx="50" cy="60" rx="46" ry="56" fill="none" stroke="currentColor" stroke-width="3.6"/>
+    <ellipse cx="50" cy="60" rx="39.5" ry="49.5" fill="none" stroke="currentColor" stroke-width="3.6"/>
+    <path fill="currentColor" d="M23 50.5L50 40.5l27 10z"/>
+    <path fill="currentColor" fill-rule="evenodd" d="M27 52h46v6.4H27zM31.2 54.2h4.6v2h-4.6zM40.6 54.2h4.6v2h-4.6zM54.8 54.2h4.6v2h-4.6zM64.2 54.2h4.6v2h-4.6z"/>
+    <path fill="currentColor" d="M26 59.4h48v1.8H26zM28.4 61.2h6.6v16.2h-6.6zM39.6 61.2h6.6v16.2h-6.6zM53.8 61.2h6.6v16.2h-6.6zM65 61.2h6.6v16.2h-6.6zM25 77.4h50v2.2H25zM21.6 79.6h56.8v2.6H21.6z"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-seal" viewBox="0 0 24 24"><path d="M12 2.5l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2-2.4 1.8-2.4-1.8-3 .2-.9-2.9-2.4-1.8 1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.5 12l2.3 2.3 4.7-4.6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.8 3.1 2.5 3.5 5.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3 10h18M7 15h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.5S10 8 12 8zm0 0c1.5-3 5-3.5 5-1.5S14 8 12 8z"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.5-1.6 1.7-2.4 3.2-2.4s2.7.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.3L7 21l5-2.5 5 2.5-1.5-7.7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.5 6a3 3 0 0 0 5 0z"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2"/><path d="M7 14h10v6H7z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+  <symbol id="i-ballot" viewBox="0 0 24 24"><rect x="3.5" y="10" width="17" height="10.5" rx="1"/><path d="M7.5 10V3.5h9V10M10 6.5h4M3.5 14.5h17"/></symbol>
+  <symbol id="i-capitol" viewBox="0 0 24 24"><path d="M3 20.5h18M5 20.5V12M9 20.5V12M15 20.5V12M19 20.5V12M3 12h18M6 12a6 6 0 0 1 12 0M12 3.5V6"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.2"/><rect x="10" y="10" width="4" height="4"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 21h18M4 10h16M12 3l8 5H4zM6.5 10v8M10.2 10v8M13.8 10v8M17.5 10v8M4 18h16"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="2 3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6v5.3h-4v-4.7c0-1.1 0-2.6-1.6-2.6s-1.8 1.2-1.8 2.5v4.8h-4z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4 20l1.2-3.8A8 8 0 1 1 8 19.1z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c-.3 0-.7.1-.9.4-.3.4-.9 1-.9 2.2s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.1.8 2.6.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3-1.6-.8c-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.8-1.2-.7-.6-1.1-1.3-1.3-1.5-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.4l-.8-1.8c-.1-.4-.3-.4-.4-.4z"/></symbol>
+</svg>
+
+<header class="topbar" id="topbar">
+  <div class="container topbar__in">
+    <a href="#/" class="brand" aria-label="Goberna · Red Internacional de Consultores">
+      <img class="emblem" src="assets/img/goberna-logo.png" alt="Goberna">
+      <span class="brand__word"><b>GOBERNA</b><small>CONSULTORÍA POLÍTICA</small></span>
+      <span class="brand__sep"></span>
+      <span class="brand__ric"><span>Red Internacional</span><b>de Consultores</b></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#/" data-nav="">La Red</a>
+      <a href="#/directorio" data-nav="directorio">Directorio</a>
+      <a href="#/membresia" data-nav="membresia">Membresía</a>
+      <a href="#/verificar" data-nav="verificar">Verificar</a>
+      <a href="#/portal" data-nav="portal">Portal miembro</a>
+      <a href="#/postular" class="btn btn--gold btn--sm nav__cta">Postular a la RIC</a>
+    </nav>
+    <a href="#/postular" class="btn btn--gold btn--sm topbar__cta">Postular</a>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="#/" class="brand">
+          <img class="emblem" src="assets/img/goberna-logo.png" alt="Goberna">
+          <span class="brand__word"><b style="color:#fff">GOBERNA</b><small>CONSULTORÍA POLÍTICA</small></span>
+        </a>
+        <p>La Red Internacional de Consultores reúne a estrategas y consultores políticos acreditados por mérito en Iberoamérica.</p>
+      </div>
+      <div>
+        <h5>La Red</h5>
+        <ul>
+          <li><a href="#/directorio">Directorio de consultores</a></li>
+          <li><a href="#/membresia">Membresías</a></li>
+          <li><a href="#/postular">Postular</a></li>
+          <li><a href="#/verificar">Verificar credencial</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Miembros</h5>
+        <ul>
+          <li><a href="#/portal">Portal del miembro</a></li>
+          <li><a href="#/seguimiento">Seguimiento de postulación</a></li>
+          <li><a href="#/membresia?s=etica">Código de ética</a></li>
+          <li><a href="#/comite">Panel del Comité</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Goberna</h5>
+        <ul>
+          <li><a data-ext="escuela" href="#">Escuela de Gobierno</a></li>
+          <li><a data-ext="libreria" href="#">Librería</a></li>
+          <li><a data-ext="publicaciones" href="#">Publicaciones</a></li>
+          <li><a data-ext="contacto" href="#">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© <span id="year"></span> Goberna · Consultoría Política</span>
+      <span>Prototipo funcional · los perfiles mostrados son datos de ejemplo</span>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
