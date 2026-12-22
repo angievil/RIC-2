@@ -57,12 +57,17 @@
   const AREA = Object.fromEntries(D.areas.map((a) => [a.id, a]));
   const AREA_SHORT = { electoral: 'Electoral', parlamentaria: 'Parlamentaria', tecnopolitica: 'Tecnopolítica', gubernamental: 'Gubernamental', inteligencia: 'Inteligencia', oratoria: 'Oratoria', psicosociales: 'Psicosocial' };
   const TIER = Object.fromEntries(D.tiers.map((t) => [t.id, t]));
-  const LEVEL_ORDER = { fellow: 0, senior: 1, miembro: 2 };
+  /* Los niveles antiguos (Miembro, Senior, Fellow) pasaron a Vitrina, Profesional y Élite.
+     Se traducen para no romper datos que un navegador ya tenga guardados. */
+  const LEGACY_LEVEL = { miembro: 'vitrina', senior: 'profesional', fellow: 'elite' };
+  const normLevel = (l) => LEGACY_LEVEL[l] || l;
+  const LEVEL_ORDER = { elite: 0, profesional: 1, vitrina: 2 };
+  const AREA_ICON = Object.fromEntries(D.areas.map((a) => [a.id, a.icon]));
   const COUNTRY_LIST = Object.keys(D.countries).sort((a, b) => a.localeCompare(b, 'es')).concat('Otro');
   const RESULT = { win: ['Ganada', 'res--win'], lose: ['No ganada', 'res--lose'], wip: ['En curso', 'res--wip'] };
   const RESULT_FROM_FORM = { 'Ganada': 'win', 'Perdida': 'lose', 'En curso': 'wip', 'No aplica': 'wip' };
 
-  const members = () => D.consultants.concat(store.get('admitted', []));
+  const members = () => D.consultants.concat(store.get('admitted', []).map((m) => Object.assign({}, m, { level: normLevel(m.level) })));
   const findMember = (key) => {
     if (!key) return null;
     const k = String(key).trim().toUpperCase();
@@ -103,7 +108,7 @@
   function cred(m, { small = false, cls = '' } = {}) {
     const t = TIER[m.level];
     return `<div class="cred ${small ? 'cred--sm' : ''} ${cls}">
-      <div class="cred__top">${emblem()}<div><div class="cred__org">GOBERNA</div><div class="cred__net">Red Internacional de Consultores</div></div><span class="cred__lvl ${m.level === 'fellow' ? 'cred__lvl--fellow' : ''}">${esc(t.short)}</span></div>
+      <div class="cred__top">${emblem()}<div><div class="cred__org">GOBERNA</div><div class="cred__net">Red Internacional de Consultores</div></div><span class="cred__lvl ${m.level === 'elite' ? 'cred__lvl--elite' : ''}">${esc(t.short)}</span></div>
       <div class="cred__name">${esc(m.name)}</div>
       <div class="cred__role">${esc(m.title)}</div>
       <div class="cred__bottom">
@@ -123,49 +128,101 @@
   }
   const clip = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, s.lastIndexOf(' ', n)) + '…' : s; };
 
+  /* Medalla de especialidad: cada área de especialización es una medalla en el perfil del consultor. */
+  function medal(areaId, { size = '', label = false } = {}) {
+    const a = AREA[areaId]; if (!a) return '';
+    return `<span class="medal ${size ? 'medal--' + size : ''}" title="${esc(a.name)}" role="img" aria-label="Medalla de ${esc(a.name)}"><span class="medal__disc">${icon(a.icon)}</span>${label ? `<span class="medal__txt">${esc(a.name)}</span>` : ''}</span>`;
+  }
+  const medals = (m, opts) => (m.areas || []).map((a) => medal(a, opts)).join('');
+
   function ccard(m) {
     const [first, last] = splitName(m.name);
-    const area = AREA[(m.areas || [])[0]];
-    return `<article class="ccard ccard--${m.level}">
-      <a class="ccard__link" href="#/consultor/${esc(m.id)}" aria-label="${esc(m.name)}, ${esc(m.title)}">
-        <div class="ccard__banner" data-tone="${tone(m.id)}"><span class="ccard__lvl">${esc(TIER[m.level].short)}</span></div>
-        <span class="ccard__avatar" data-tone="${tone(m.id)}">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : esc(initials(m.name))}</span>
-        <div class="ccard__body">
-          <h3 class="ccard__name"><span>${esc(first)}</span> <b>${esc(last)}</b></h3>
-          <p class="ccard__title">${esc(m.title)}</p>
-          ${m.alumni ? `<span class="ccard__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}
-          <div class="ccard__meta">${flag(m.country)}<span>${esc(m.city)}, ${esc(m.country)}</span></div>
-          <div class="ccard__foot"><span class="ccard__more">Ver perfil</span><span class="ccard__go" aria-label="Ver perfil">${icon('arrow')}</span></div>
+    return `<article class="ccard pcard pcard--${m.level}">
+      <a class="pc" href="#/consultor/${esc(m.id)}" aria-label="${esc(m.name)}, ${esc(m.title)}">
+        <div class="pc__photo" data-tone="${tone(m.id)}">
+          ${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy">` : `<span class="pc__ini">${esc(initials(m.name))}</span>`}
+          <span class="pc__lvl">${esc(TIER[m.level].short)}</span>
+          <div class="pc__over">
+            <h3 class="pc__name"><span>${esc(first)}</span><b>${esc(last)}</b></h3>
+            <p class="pc__where">${flag(m.country)}<span>${esc(m.city)}, ${esc(m.country)}</span></p>
+          </div>
+        </div>
+        <div class="pc__body">
+          <p class="pc__title">${esc(m.title)}</p>
+          <div class="pc__foot"><div class="pc__medals">${medals(m, { size: 'sm' })}</div><span class="pc__go" aria-label="Ver perfil">${icon('arrow')}</span></div>
         </div>
       </a>
     </article>`;
   }
 
-  /* La membresía se cobra únicamente por año: ya no hay selector de frecuencia. */
   function billingToggle() {
-    return `<p class="billing-note">Pago anual · renovación automática · cancele cuando quiera</p>`;
+    return `<p class="billing-note">Precios por año · pago mensual o anual, con descuento por pago anual</p>`;
   }
 
   function tierCards(billing, compact) {
     return D.tiers.map((t) => {
-      const feats = compact ? t.features.slice(0, 3) : t.features;
+      const feats = compact ? t.features.slice(0, 4) : t.features;
       const more = compact ? t.features.length - feats.length : 0;
-      const price = t.price;
-      const cta = t.invite
-        ? `<button class="btn btn--line btn--block" data-lead="fellow">Solicitar invitación</button>`
-        : `<a class="btn ${t.featured ? 'btn--gold' : 'btn--outline'} btn--block" href="#/postular">Postular</a>`;
-      return `<article class="tier ${t.featured ? 'tier--featured on-dark' : ''} ${t.invite ? 'tier--invite' : ''}">
+      const cta = `<a class="btn ${t.featured ? 'btn--gold' : 'btn--outline'} btn--block" href="#/postular">Elegir ${esc(t.name)}</a>`;
+      return `<article class="tier ${t.featured ? 'tier--featured on-dark' : ''}">
         ${t.featured ? '<span class="tier__flag">Recomendado</span>' : ''}
         <div class="tier__kicker">${esc(t.kicker)}</div>
         <h3 class="tier__name">${esc(t.name)}</h3>
         <p class="tier__desc">${esc(t.desc)}</p>
-        <div class="tier__price"><small>US$</small><b>${price.toLocaleString('en-US')}</b><span class="tier__per">/ año</span></div>
-        <div class="tier__save">Pago anual</div>
+        <div class="tier__price"><small>US$</small><b>${t.price.toLocaleString('en-US')}</b><span class="tier__per">al año</span></div>
+        <div class="tier__save">Descuento por pago anual</div>
         <ul class="tier__feats">${feats.map((f, i) => `<li class="${i === 0 && /^Todo/.test(f) ? 'is-head' : ''}">${i === 0 && /^Todo/.test(f) ? '' : icon('check')}${esc(f)}</li>`).join('')}${more > 0 ? `<li class="tier__more">+ ${more} beneficio${more > 1 ? 's' : ''} más</li>` : ''}</ul>
-        <div class="tier__req">${icon(t.invite ? 'lock' : 'shield')}<span>${esc(t.req)}</span></div>
         ${cta}
       </article>`;
     }).join('');
+  }
+
+  /* Lo que incluyen todos los planes */
+  const allPlansLine = () => `<ul class="allplans" aria-label="En todos los planes"><li class="allplans__k">En todos los planes</li>${D.allPlans.map((t) => `<li>${icon('check')}${esc(t)}</li>`).join('')}</ul>`;
+
+  /* Foro de Estado: ventana emergente de la portada (se muestra una vez por visita) */
+  function openEventPopup() {
+    try { sessionStorage.setItem('ric:evpop', '1'); } catch (e) { /* noop */ }
+    const ev = D.event;
+    const bg = document.createElement('div'); bg.className = 'modal-bg evpop-bg';
+    bg.innerHTML = `<div class="evpop" role="dialog" aria-modal="true" aria-label="${esc(ev.title)}">
+      <button type="button" class="evpop__close" data-close aria-label="Cerrar">${icon('close')}</button>
+      <div class="evpop__img"><img src="${esc(ev.image)}" alt="${esc(ev.title)}"></div>
+      <div class="evpop__body">
+        <span class="evpop__kicker">${esc(ev.kicker)}</span>
+        <h2>${esc(ev.title)}</h2>
+        <p class="evpop__theme">${esc(ev.theme)}</p>
+        <ul class="evpop__facts"><li>${icon('cal')}${esc(ev.date)}</li><li>${icon('clock')}${esc(ev.time)}</li><li>${icon('pin')}${esc(ev.place)}</li></ul>
+        <div class="evpop__actions"><a class="btn btn--gold" href="${esc(ev.link)}" data-close>Quiero asistir</a><button type="button" class="btn btn--line" data-close>Cerrar</button></div>
+      </div>
+    </div>`;
+    document.body.appendChild(bg);
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => bg.classList.add('is-open'));
+    const close = () => { bg.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(() => bg.remove(), 250); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    bg.addEventListener('click', (e) => { if (e.target === bg || e.target.closest('[data-close]')) close(); });
+  }
+
+  /* Código de ética: los tres compromisos y el botón que lleva a elegir plan */
+  const ethicsBtn = (label = 'Firmar código de ética') => `<button type="button" class="btn btn--gold btn--lg" data-ethics>${icon('pen')}${esc(label)}</button>`;
+  function openEthics() {
+    openModal({
+      title: 'Código de ética del Consultor',
+      sub: 'Estos son los tres compromisos que firma todo miembro de la Red Internacional de Consultores.',
+      body: `<div class="ethics-sign">
+        ${D.ethics.map((e) => `<div class="ethics-sign__item"><span class="ethics-sign__ico">${icon(e.icon)}</span><div><h4>${esc(e.name)}</h4><p>${esc(e.text)}</p></div></div>`).join('')}
+        <label class="field" style="margin-top:6px"><span class="field__label">Nombre completo del firmante <i>*</i></span><input name="firma" required autocomplete="name" placeholder="Escriba su nombre para firmar"></label>
+        <label class="check"><input type="checkbox" name="acepto" required><span>He leído los tres compromisos y firmo el Código de ética del Consultor.</span></label>
+      </div>`,
+      submitLabel: 'Firmar y elegir plan',
+      onSubmit: (v) => {
+        store.set('ethicsSigned', { name: String(v.firma || '').trim(), date: todayISO() });
+        toast('Código de ética firmado. Elija ahora su plan.');
+        location.hash = '#/membresia?s=planes';
+      }
+    });
   }
 
   function feesRow() {
@@ -179,10 +236,11 @@
 
   const FAQ = [
     ['¿Qué incluye el pago de postulación?', 'Cubre la verificación de documentos y referencias, la evaluación del expediente y la entrevista con el Comité de Admisión. Es un pago único, no reembolsable e independiente del resultado.'],
-    ['¿Cuándo empiezo a pagar la membresía?', 'Solo después de ser admitido. Al recibir la decisión favorable elige su nivel y paga la membresía anual (US$150, US$250 o US$500 al año según el nivel).'],
+    ['¿Cuándo empiezo a pagar la membresía?', 'Solo después de ser admitido. Al recibir la decisión favorable elige su plan y paga la membresía (US$99, US$299 o US$599 al año según el plan). Hay descuento por pago anual.'],
     ['¿Qué pasa si no soy admitido?', 'Recibe su puntaje por criterio para saber dónde fortalecer su perfil y puede volver a postular en una convocatoria posterior.'],
     ['¿Cómo funcionan las publicaciones como articulista?', 'Envía sus artículos desde el Portal del miembro. El equipo editorial de Goberna los revisa y los publica con su firma y su código CC. La cuota es mensual y no acumulable.'],
-    ['¿Puedo cambiar de nivel?', 'Sí. Un Miembro puede pasar a Senior cuando cumple los requisitos de trayectoria. El nivel Fellow se otorga solo por invitación del Comité.'],
+    ['¿Puedo cambiar de plan?', 'Sí. Puede pasar del Plan Vitrina al Profesional o al Élite en cualquier momento; el cambio se aplica en la próxima renovación.'],
+    ['¿Qué pasa si recomiendo a un colega?', 'Por cada nuevo miembro que recomiende y se afilie, recibe un mes gratis de membresía.'],
     ['¿Cómo comprueba un cliente que soy miembro?', 'Cada credencial tiene un código CC único que cualquier persona puede validar en la página Verificar credencial. Si la membresía no está activa, la verificación lo indica.']
   ];
   const faqHTML = (n) => `<div class="faq">${FAQ.slice(0, n || FAQ.length).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`;
@@ -204,56 +262,22 @@
       const ordered = sortMembers(ms);
       const areaCount = (id) => ms.filter((m) => m.areas.includes(id)).length;
       const sp = findMember(D.spot.id);
-      const AREA_ICON = { electoral: 'ballot', parlamentaria: 'capitol', tecnopolitica: 'chip', gubernamental: 'landmark', inteligencia: 'eye', oratoria: 'mic', psicosociales: 'radar' };
 
       return `<div data-view="home">
-<div class="hslider" data-hslider>
-  <div class="hslides" data-hslides>
-    <div class="hslide"><section class="hero2 on-dark">
+<section class="hero2 on-dark">
   <canvas class="hero__canvas" data-constellation aria-hidden="true"></canvas>
   <div class="container hero2__in">
     <div class="hero2__brand reveal">
       ${emblem('hero2__emblem')}
       <span class="hero2__sep" aria-hidden="true"></span>
-      <h1 class="hero2__title"><span>Conoce nuestra</span>Red Internacional<br>de Consultores</h1>
+      <h1 class="hero2__title">Red Internacional<br>de Consultores</h1>
     </div>
-    <p class="hero2__lead reveal reveal-2">Conecta con los mejores estrategas y expertos de inteligencia de todo el mundo.</p>
-    <div class="hero2__actions reveal reveal-3">
+    <div class="hero2__actions reveal reveal-2">
       <a class="btn btn--gold btn--lg" href="#/directorio">Buscar un consultor</a>
-      <a class="btn btn--ghost btn--lg" href="#/postular">Postular a la RIC</a>
+      <a class="btn btn--ghost btn--lg" href="#/bolsa">Bolsa de trabajo</a>
     </div>
   </div>
 </section>
-    </div>
-    <div class="hslide">
-      <section class="hero2 hero3 on-dark" style="--ev-img:url('${esc(D.event.image)}')">
-        <div class="container hero3__in">
-          <div class="hero3__txt">
-            <span class="hero3__kicker">${esc(D.event.kicker)}</span>
-            <h2 class="hero3__title">${esc(D.event.title)}</h2>
-            <p class="hero3__theme">${esc(D.event.theme)}</p>
-            <ul class="hero3__facts">
-              <li>${icon('cal')}${esc(D.event.date)}</li>
-              <li>${icon('clock')}${esc(D.event.time)}</li>
-              <li>${icon('pin')}${esc(D.event.place)}</li>
-            </ul>
-            <div class="hero2__actions hero3__actions">
-              <a class="btn btn--gold btn--lg" href="${esc(D.event.link)}">Quiero asistir</a>
-              <a class="btn btn--ghost btn--lg" href="#/postular">Postular a la RIC</a>
-            </div>
-          </div>
-          <div class="hero3__art"><img src="${esc(D.event.image)}" alt="${esc(D.event.title)}"></div>
-        </div>
-      </section>
-    </div>
-  </div>
-  <button class="hslider__btn hslider__btn--prev" data-hs="-1" aria-label="Lámina anterior">${icon('back')}</button>
-  <button class="hslider__btn hslider__btn--next" data-hs="1" aria-label="Lámina siguiente">${icon('arrow')}</button>
-  <div class="hslider__dots" role="tablist" aria-label="Láminas de la portada">
-    <button role="tab" data-hdot="0" class="is-active" aria-label="Red de Consultores"></button>
-    <button role="tab" data-hdot="1" aria-label="Próximo encuentro en México"></button>
-  </div>
-</div>
 
 <div class="cohort"><div class="container cohort__in cohort__in--solo"><span class="cohort__tag">${left > 0 ? 'Convocatoria abierta' : 'Convocatoria cerrada'}</span></div></div>
 
@@ -264,7 +288,6 @@
     <div class="section__head section__head--center honor__head">
       <span class="honor__eyebrow">Salón de honor</span>
       <h2 class="section-title honor__title">Nuestros Estrategas</h2>
-      <p class="lead">Acreditados por mérito, con el sello de Goberna.</p>
     </div>
     <div class="carousel" data-carousel>
       <button class="carousel__btn carousel__btn--prev" data-car="-1" aria-label="Anterior">${icon('back')}</button>
@@ -283,7 +306,7 @@
         ['seal', 'Credencial verificable'],
         ['pen', 'Tribuna en Goberna'],
         ['users', 'Visibilidad y clientes'],
-        ['award', 'Hasta 50% en cursos']
+        ['award', 'Medallas de especialidad']
       ].map(([ic, t]) => `<li><span class="why__ico">${icon(ic)}</span>${t}</li>`).join('')}
     </ul>
   </div>
@@ -305,24 +328,43 @@
   </div>
 </section>
 
-<section class="section section--compact section--areas">
+<section class="section section--compact section--areas" id="areas">
   <div class="container">
     <div class="section__head section__head--center">
       <h2 class="section-title">Áreas de Especialización</h2>
+      <p class="lead">Siete especialidades. Cada una es una medalla que luce el consultor en su perfil.</p>
     </div>
-    <div class="area-chips">
-      ${D.areas.map((a) => `<a href="#/directorio?area=${a.id}" title="${esc(a.desc)}">${esc(a.name)}</a>`).join('')}
+    <div class="areas-min">
+      ${D.areas.map((a) => `<a class="area-min" href="#/directorio?area=${a.id}">
+        <span class="medal medal--lg"><span class="medal__disc">${icon(a.icon)}</span></span>
+        <span class="area-min__txt"><b>${esc(a.name)}</b><small>${esc(a.tag)}</small></span>
+        <span class="area-min__n">${areaCount(a.id)}</span>
+      </a>`).join('')}
     </div>
+  </div>
+</section>
+
+<section class="section section--ethics" id="etica">
+  <div class="container ethics">
+    <div class="ethics__txt">
+      <span class="eyebrow">Código de ética</span>
+      <p class="ethics__intro">Todos nuestros Consultores acreditados se adscriben al respeto del Código de ética del Consultor Internacional que regula las actividades de nuestros profesionales en las siguientes actividades:</p>
+      <ul class="ethics__items">
+        ${D.ethics.map((e) => `<li><span class="ethics__ico">${icon(e.icon)}</span><div><h3>${esc(e.name)}</h3><p>${esc(e.text)}</p></div></li>`).join('')}
+      </ul>
+      <div class="ethics__cta">${ethicsBtn()}<small>Al firmarlo, pasa directo a elegir su plan de membresía.</small></div>
+    </div>
+    <div class="ethics__photo"><img src="assets/img/codigo-etica.jpg" alt="Firma de un documento" loading="lazy"></div>
   </div>
 </section>
 
 <section class="section section--compact" id="planes">
   <div class="container">
     <div class="section__head section__head--center">
-      <h2 class="section-title">Membresía</h2>
-      <p class="lead">Tres niveles, una misma exigencia. Solo se paga tras la admisión.</p>
+      <h2 class="section-title">¿Quieres ser un Consultor Político?</h2>
     </div>
-    <div class="tiers tiers--compact" data-tiers>${tierCards(this.billing, true)}</div>
+    <div class="tiers" data-tiers>${tierCards(this.billing)}</div>
+    ${allPlansLine()}
     <p class="fees-line">Derecho de postulación: <b>${usd(D.fees.externo.price)}</b> consultores externos · <b>${usd(D.fees.estudiante.price)}</b> estudiantes. Pago único.</p>
     <div style="text-align:center;margin-top:18px"><a class="arrow-link" href="#/membresia">Ver comparación completa ${icon('arrow')}</a></div>
   </div>
@@ -345,12 +387,10 @@
       const canvas = $('[data-constellation]', root);
       if (canvas) onCleanup(constellation(canvas));
       const track = $('[data-track]', view);
-      const hs = $('[data-hslider]', view); let hi = 0; let htimer = null;
-      const hgo = (n) => { hi = (n + 2) % 2; $('[data-hslides]', hs).style.transform = `translateX(${-100 * hi}%)`; $$('[data-hdot]', hs).forEach((d) => d.classList.toggle('is-active', +d.dataset.hdot === hi)); };
-      const hplay = () => { clearInterval(htimer); if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) htimer = setInterval(() => hgo(hi + 1), 7000); };
-      hs.addEventListener('mouseenter', () => clearInterval(htimer)); hs.addEventListener('mouseleave', hplay);
-      hs.addEventListener('click', (e) => { const b = e.target.closest('[data-hs]'); const d = e.target.closest('[data-hdot]'); if (b) hgo(hi + +b.dataset.hs); else if (d) hgo(+d.dataset.hdot); else return; hplay(); });
-      hplay(); onCleanup(() => clearInterval(htimer));
+      if (view.dataset.view === 'home') {
+        let seen = false; try { seen = sessionStorage.getItem('ric:evpop') === '1'; } catch (e) { /* noop */ }
+        if (!seen) { const t = setTimeout(() => { if (document.querySelector('[data-view="home"]')) openEventPopup(); }, 1200); onCleanup(() => clearTimeout(t)); }
+      }
       view.addEventListener('click', (e) => {
         const pl = e.target.closest('[data-play]');
         if (pl) {
@@ -392,21 +432,22 @@
   <div class="container">
     <div class="crumbs"><a href="#/">La Red</a><span>/</span><span>Membresía</span></div>
     <h1>Membresía RIC</h1>
-    <p class="lead">Postule una vez, sea evaluado por el Comité y, si es admitido, elija el nivel que corresponde a su trayectoria.</p>
+    <p class="lead">Tres planes para estar en la Red: elija el que corresponde a su ritmo y a la visibilidad que busca.</p>
   </div>
 </section>
 
-<section class="section section--tight">
+<section class="section section--tight" id="planes">
   <div class="container">
     <div style="display:flex;justify-content:center;margin-bottom:44px" data-billing-host>${billingToggle(this.billing)}</div>
     <div class="tiers" data-tiers>${tierCards(this.billing)}</div>
+    ${allPlansLine()}
     ${feesRow()}
   </div>
 </section>
 
 <section class="section section--tight section--paper">
   <div class="container">
-    <div class="section__head"><div><span class="eyebrow">Comparación</span><h2 class="section-title">Qué incluye cada nivel</h2></div></div>
+    <div class="section__head"><div><span class="eyebrow">Comparación</span><h2 class="section-title">Qué incluye cada plan</h2></div></div>
     <div style="overflow-x:auto">
       <table class="compare">
         <thead><tr><th>Beneficio</th>${D.tiers.map((t) => `<th class="${t.featured ? 'is-featured' : ''}">${esc(t.name)}<br><span style="font-weight:600;letter-spacing:0;text-transform:none;opacity:.7">${usd(t.price)}/año</span></th>`).join('')}</tr></thead>
@@ -422,17 +463,13 @@
       <div class="areas__intro">
         <span class="eyebrow">Permanencia</span>
         <h2 class="section-title">Código de Ética y <span class="accent">revalidación</span></h2>
-        <p class="lead">La exclusividad de la Red se sostiene en el tiempo. Cada miembro jura el Código al ingresar y revalida su credencial cada año.</p>
+<p class="lead">La exclusividad de la Red se sostiene en el tiempo. Cada miembro firma el Código al afiliarse y revalida su credencial cada año.</p>
+        <div style="margin-top:26px">${ethicsBtn()}</div>
       </div>
       <div>
-        <div class="subhead">Principios del Código de Ética</div>
-        <div class="rules rules--light" style="margin-top:0">
-          <div class="rule">${icon('check')}<div><h4>Veracidad</h4><p>La trayectoria declarada es verdadera y verificable.</p></div></div>
-          <div class="rule">${icon('lock')}<div><h4>Confidencialidad</h4><p>La información de clientes y campañas se protege siempre.</p></div></div>
-          <div class="rule">${icon('shield')}<div><h4>Integridad informativa</h4><p>Rechazo a la desinformación y a la manipulación ilegítima del electorado.</p></div></div>
-          <div class="rule">${icon('scale')}<div><h4>Legalidad</h4><p>Respeto a la legislación electoral de cada país en que se ejerce.</p></div></div>
-          <div class="rule">${icon('users')}<div><h4>Conflictos de interés</h4><p>Se declaran antes de aceptar un encargo derivado por la Red.</p></div></div>
-          <div class="rule">${icon('award')}<div><h4>Representación</h4><p>La marca RIC se usa solo con credencial activa y en el nivel vigente.</p></div></div>
+        <div class="subhead">Los tres compromisos del Código de Ética</div>
+        <div class="rules rules--light rules--3" style="margin-top:0">
+          ${D.ethics.map((e) => `<div class="rule">${icon(e.icon)}<div><h4>${esc(e.name)}</h4><p>${esc(e.text)}</p></div></div>`).join('')}
         </div>
         <div class="subhead">Revalidación anual</div>
         <ul class="benefit-list">
@@ -524,11 +561,11 @@
     <div>
       <div class="crumbs"><a href="#/">La Red</a><span>/</span><span>Directorio</span></div>
       <h1>Consultores acreditados</h1>
-      <p class="lead">Cada perfil fue verificado por Goberna y aprobado por el Comité de Admisión. Seleccione un país en el mapa o filtre por área y nivel.</p>
+      <p class="lead">Cada perfil fue verificado por Goberna y aprobado por el Comité de Admisión. Seleccione un país en el mapa o filtre por área y plan.</p>
       <div class="dir-stats">
         <div><b>${ms.length}</b><span>Consultores</span></div>
         <div><b>${countries.length}</b><span>Países</span></div>
-        <div><b>${ms.filter((m) => m.level !== 'miembro').length}</b><span>Senior y Fellows</span></div>
+        <div><b>${ms.filter((m) => m.level !== 'vitrina').length}</b><span>Profesional y Élite</span></div>
       </div>
     </div>
     <div data-map>${netmap(counts, f.pais)}</div>
@@ -539,7 +576,7 @@
     <div class="search">${icon('search')}<input name="q" type="search" placeholder="Buscar por nombre, ciudad, habilidad o código CC" value="${esc(f.q)}" aria-label="Buscar"></div>
     ${sel('pais', countries.map((c) => [c, `${c} (${counts[c]})`]), f.pais, 'Todos los países')}
     ${sel('area', D.areas.map((a) => [a.id, a.name]), f.area, 'Todas las áreas')}
-    ${sel('nivel', D.tiers.map((t) => [t.id, t.name]), f.nivel, 'Todos los niveles')}
+    ${sel('nivel', D.tiers.map((t) => [t.id, t.name]), f.nivel, 'Todos los planes')}
     <button class="btn btn--line btn--sm" data-reset>Limpiar</button>
   </div>
 </div>
@@ -548,7 +585,7 @@
     <div class="results-bar"><h2 data-count></h2>
       <label class="small muted" style="display:flex;gap:10px;align-items:center">Ordenar
         <select name="orden" class="input" style="height:38px;width:auto;padding-right:36px" data-sort>
-          <option value="relevancia" ${f.orden === 'relevancia' ? 'selected' : ''}>Nivel de acreditación</option>
+          <option value="relevancia" ${f.orden === 'relevancia' ? 'selected' : ''}>Plan (destacados primero)</option>
           <option value="nombre" ${f.orden === 'nombre' ? 'selected' : ''}>Nombre (A–Z)</option>
           <option value="recientes" ${f.orden === 'recientes' ? 'selected' : ''}>Ingreso más reciente</option>
         </select>
@@ -602,38 +639,52 @@
      PERFIL
      ====================================================================== */
   const cvItem = (t, sub, when, extra = '') => `<div class="cv-item"><h4>${esc(t)}</h4>${sub ? `<p>${esc(sub)}</p>` : ''}${when ? `<span class="cv-item__when">${esc(when)}</span>` : ''}${extra}</div>`;
+
+  /* Pestañas laterales del perfil (las mantiene la versión con foto y la versión con carnet) */
+  const PTABS = [
+    ['formacion', 'Formación', 'cap'],
+    ['experiencia', 'Experiencia Profesional', 'briefcase'],
+    ['articulos', 'Artículos', 'bookmark'],
+    ['ponencias', 'Galería de Ponencias', 'gallery'],
+    ['certificados', 'Certificados Obtenidos', 'award'],
+    ['comentarios', 'Comentarios', 'chat']
+  ];
+
   const Profile = {
     title: (seg) => { const m = findMember(seg[1]); return m ? m.name : 'Perfil'; },
-    tab: 'perfil',
-    render(seg) {
+    tab: 'formacion',
+    view: 'foto',
+    /* El carnet digital verificable se incluye desde el Plan Profesional */
+    canCard(m) { return m.level !== 'vitrina'; },
+    render(seg, params) {
       const m = this.m = findMember(seg[1]);
       if (!m) return notFound('No encontramos este perfil.');
-      this.tab = 'perfil';
-      const url = `${baseUrl()}#/consultor/${m.id}`;
-      const text = `${m.name} · ${TIER[m.level].name} de la Red Internacional de Consultores Goberna`;
-      const share = [
-        ['linkedin', 'LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`],
-        ['whatsapp', 'WhatsApp', `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`],
-        ['x', 'X', `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`],
-        ['mail', 'Correo', `mailto:?subject=${encodeURIComponent(text)}&body=${encodeURIComponent(url)}`]
-      ];
+      this.tab = 'formacion';
+      const want = (params && params.get('v')) || store.get('profileView', 'foto');
+      this.view = want === 'carnet' && this.canCard(m) ? 'carnet' : 'foto';
       return `<div data-view="profile">
-<section class="pban on-dark">
-  <div class="container pban__in">
+<div class="pf-bar">
+  <div class="container pf-bar__in">
     <div class="crumbs"><a href="#/directorio">${icon('back', 'ico--sm')}</a><a href="#/directorio">Directorio</a><span>/</span><span>${esc(m.name)}</span></div>
-    <div class="pban__brand">${emblem()}<i></i><span>GOBERNA</span></div>
+    ${this.canCard(m) ? `<div class="pf-switch" role="group" aria-label="Versión del perfil">
+      <button type="button" data-pv="foto" class="${this.view === 'foto' ? 'is-active' : ''}">${icon('users', 'ico--sm')}Con foto</button>
+      <button type="button" data-pv="carnet" class="${this.view === 'carnet' ? 'is-active' : ''}">${icon('id', 'ico--sm')}Con carnet</button>
+    </div>` : ''}
   </div>
-</section>
-<section class="pcv-wrap">
-  <div class="container pcv pcv--min">
-    <aside class="pcv__left">
-      <div class="pcv__avatar" data-tone="${tone(m.id)}">${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`}${flag(m.country, 'pcv__flag')}</div>
-      <h1 class="pcv__name">${esc(m.name)}${icon('seal')}</h1>
-      <div class="pcv__tags"><span class="pcv__lvl pcv__lvl--${m.level}">${esc(TIER[m.level].name)}</span>${m.alumni ? `<span class="pcv__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}</div>
-      <div class="pcv__role">${esc(m.title)}</div>
-      <p class="pcv__where">${esc(m.city)}, ${esc(m.country)} · Miembro desde ${esc(m.since)}</p>
-      ${(m.langs || []).length ? `<p class="pcv__langs">${m.langs.map(esc).join(' · ')}</p>` : ''}
-      <div class="pcv__contact">
+</div>
+<div data-pview>${this.viewHTML()}</div>
+<section class="section section--tight"><div class="container">
+  <div class="section__head" style="margin-bottom:28px"><div><span class="eyebrow">También en ${esc(m.country)} y en sus áreas</span><h2 class="section-title" style="font-size:26px">Otros consultores de la Red</h2></div><a class="arrow-link" href="#/directorio">Directorio ${icon('arrow')}</a></div>
+  <div class="cgrid">${sortMembers(members().filter((x) => x.id !== m.id && (x.country === m.country || x.areas.some((a) => m.areas.includes(a))))).slice(0, 4).map(ccard).join('')}</div>
+</div></section>
+</div>`;
+    },
+
+    viewHTML() { return this.view === 'carnet' ? this.carnetView() : this.fotoView(); },
+
+    /* Botones: LinkedIn, solicitud a través de Goberna y recomendación */
+    contact(m) {
+      return `<div class="pcv__contact">
         ${m.linkedin ? `<a class="li-btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener">
           <span class="li-btn__ico">${icon('linkedin')}</span>
           <span class="li-btn__txt"><b>${m.alumni ? 'Alumni Goberna en LinkedIn' : 'Ver perfil en LinkedIn'}</b><small>Conectar con ${esc(m.name.split(' ')[0])}</small></span>
@@ -641,50 +692,123 @@
         </a>` : ''}
         <button class="btn btn--gold btn--block" data-lead="${esc(m.id)}">${icon('send')}Solicitar a través de Goberna</button>
         <button class="btn btn--line btn--block" data-recommend="${esc(m.id)}">${icon('award')}Recomendar</button>
-      </div>
-    </aside>
+      </div>`;
+    },
 
-    <div class="pcv__main">
-      <h2 class="pcv__h pcv__h--lg">Resumen profesional</h2>
-      <p class="pcv__bio">${esc(m.bio)}</p>
-      <div class="pcv__chips pcv__chips--areas">${m.areas.map((a) => `<span class="chip chip--area">${esc(AREA[a].name)}</span>`).join('')}${(m.skills || []).map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+    photo(m) { return m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : `<span aria-hidden="true">${esc(initials(m.name))}</span>`; },
 
-      ${(m.exp || []).length ? `<h2 class="pcv__h pcv__h--lg">Experiencia</h2>${m.exp.slice(0, 3).map(([c, o, p]) => cvItem(c, o, p)).join('')}` : ''}
-      ${(m.edu || []).length ? `<h2 class="pcv__h pcv__h--lg">Formación</h2>${m.edu.slice(0, 3).map(([t, i, y]) => cvItem(t, i, y)).join('')}` : ''}
-      ${(m.pubs || []).length ? `<h2 class="pcv__h pcv__h--lg">Publicaciones</h2>${m.pubs.slice(0, 2).map(([t, d]) => cvItem(t, '', fmtDate(d, { day: 'numeric', month: 'short', year: 'numeric' }))).join('')}` : ''}
+    /* Versión A · con foto del consultor */
+    fotoView() {
+      const m = this.m; const [first, last] = splitName(m.name);
+      return `<section class="pf-hero on-dark">
+  <div class="container pf-hero__in">
+    <div class="pf-hero__txt">
+      <div class="pcv__tags"><span class="pcv__lvl pcv__lvl--${m.level}">${esc(TIER[m.level].name)}</span>${m.alumni ? `<span class="pcv__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}</div>
+      <h1 class="pf-hero__name"><span>${esc(first)}</span>${esc(last)}</h1>
+      <p class="pf-hero__role">${esc(m.title)}</p>
+      <p class="pf-hero__where">${flag(m.country)}<span>${esc(m.city)}, ${esc(m.country)} · Miembro desde ${esc(m.since)}</span></p>
+      <div class="pf-spec"><span class="pf-spec__k">Medallas de especialidad</span><div class="pf-spec__row">${medals(m, { size: 'md', label: true })}</div></div>
     </div>
+    <div class="pf-hero__photo" data-tone="${tone(m.id)}">${this.photo(m)}</div>
   </div>
 </section>
-<section class="section section--tight"><div class="container">
-  <div class="section__head" style="margin-bottom:28px"><div><span class="eyebrow">También en ${esc(m.country)} y en sus áreas</span><h2 class="section-title" style="font-size:26px">Otros consultores de la Red</h2></div><a class="arrow-link" href="#/directorio">Directorio ${icon('arrow')}</a></div>
-  <div class="cgrid">${sortMembers(members().filter((x) => x.id !== m.id && (x.country === m.country || x.areas.some((a) => m.areas.includes(a))))).slice(0, 4).map(ccard).join('')}</div>
-</div></section>
-</div>`;
+<section class="pf-body">
+  <div class="container">
+    <div class="pf-card">
+      <div class="pf-card__top">
+        <div>
+          <h2 class="pcv__h pcv__h--lg">Resumen profesional</h2>
+          <p class="pcv__bio">${esc(m.bio)}</p>
+          ${(m.skills || []).length ? `<div class="pcv__chips pcv__chips--areas">${m.skills.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>` : ''}
+          ${(m.langs || []).length ? `<p class="pcv__langs">Idiomas: ${m.langs.map(esc).join(' · ')}</p>` : ''}
+        </div>
+        ${this.contact(m)}
+      </div>
+      ${this.tabsHTML()}
+    </div>
+  </div>
+</section>`;
     },
+
+    /* Versión B · con el carnet del consultor */
+    carnetView() {
+      const m = this.m; const vig = `31 dic. ${new Date().getFullYear() + 1}`;
+      return `<section class="pf-body pf-body--card">
+  <div class="container pf-split">
+    <aside class="pf-split__left">
+      <div class="idcard">
+        <div class="idcard__top">
+          <div class="idcard__brand">${emblem()}<div><b>GOBERNA</b><small>Red Internacional de Consultores</small></div></div>
+          <div class="idcard__photo" data-tone="${tone(m.id)}">${this.photo(m)}${flag(m.country, 'idcard__flag')}</div>
+        </div>
+        <div class="idcard__body">
+          <h1 class="idcard__name">${esc(m.name)}</h1>
+          <p class="idcard__role">${esc(m.title)}</p>
+          <div class="idcard__medals">${medals(m, { size: 'sm' })}</div>
+          <div class="idcard__code">${esc(m.code)}</div>
+          <div class="idcard__dates"><div><span>Miembro desde</span><b>${esc(m.since)}</b></div><div><span>Vigente hasta</span><b>${esc(vig)}</b></div></div>
+          <span class="idcard__ok">${icon('seal')}Verificado por Goberna · ${esc(TIER[m.level].name)}</span>
+        </div>
+      </div>
+      ${this.contact(m)}
+    </aside>
+    <div class="pf-split__right">
+      <div class="pf-card">
+        <div class="pcv__tags"><span class="pcv__lvl pcv__lvl--${m.level}">${esc(TIER[m.level].name)}</span>${m.alumni ? `<span class="pcv__alumni">${icon('linkedin', 'ico--sm')}Alumni Goberna</span>` : ''}</div>
+        <h2 class="pcv__h pcv__h--lg" style="margin-top:16px">Resumen profesional</h2>
+        <p class="pcv__bio">${esc(m.bio)}</p>
+        <p class="pcv__where">${esc(m.city)}, ${esc(m.country)}${(m.langs || []).length ? ' · ' + m.langs.map(esc).join(' · ') : ''}</p>
+        <div class="pf-spec pf-spec--light"><span class="pf-spec__k">Medallas de especialidad</span><div class="pf-spec__row">${medals(m, { size: 'md', label: true })}</div></div>
+        ${this.tabsHTML()}
+      </div>
+    </div>
+  </div>
+</section>`;
+    },
+
+    tabsHTML() {
+      return `<div class="pf-tabs">
+        <nav class="pf-tabs__nav" aria-label="Información del perfil">${PTABS.map(([id, l, ic]) => `<button type="button" data-tab="${id}" class="${id === this.tab ? 'is-active' : ''}">${icon(ic)}<span>${l}</span></button>`).join('')}</nav>
+        <div class="pf-tabs__panel" data-tabpanel>${this.tabHTML(this.tab)}</div>
+      </div>`;
+    },
+
     tabHTML(tab) {
       const m = this.m;
       const empty = (t) => `<p class="muted">${t}</p>`;
       switch (tab) {
-        case 'formacion':
-          return (m.edu || []).length ? `<div class="entries">${m.edu.map(([t, i, y]) => `<div class="entry"><span class="entry__when">${esc(y)}</span><div><h4>${esc(t)}</h4><p>${esc(i)}</p></div><span></span></div>`).join('')}</div>` : empty('Sin registros.');
-        case 'trayectoria':
-          return (m.exp || []).length ? `<div class="entries">${m.exp.map(([c, o, p]) => `<div class="entry"><span class="entry__when">${esc(p)}</span><div><h4>${esc(c)}</h4><p>${esc(o)}</p></div><span></span></div>`).join('')}</div>` : empty('Sin registros.');
-        case 'campanas':
-          return (m.camp || []).length ? `<div class="entries">${m.camp.map(([c, t, p, y, r, res]) => { const R = RESULT[res] || RESULT.wip; return `<div class="entry"><span class="entry__when">${esc(y)} · ${esc(p)}</span><div><h4>${esc(c)}</h4><p>${esc(t)} · Rol: ${esc(r)}</p></div><span class="res ${R[1]}">${R[0]}</span></div>`; }).join('')}</div>
-            <p class="small muted" style="margin-top:18px">${icon('shield', 'ico--sm')} Campañas verificadas por Goberna durante el proceso de admisión.</p>` : empty('Este consultor ingresó por la vía de estudiantes y aún no registra campañas.');
-        case 'publicaciones':
-          return (m.pubs || []).length ? `<div class="entries">${m.pubs.map(([t, d, a]) => `<div class="entry"><span class="entry__when">${fmtDate(d, { day: 'numeric', month: 'short', year: 'numeric' })}</span><div><h4>${esc(t)}</h4><p>Columna en Goberna · ${esc(AREA[a] ? AREA[a].name : '')}</p></div><span class="chip">Artículo</span></div>`).join('')}</div>` : empty('Aún no hay publicaciones.');
+        case 'experiencia':
+          return (m.exp || []).length ? m.exp.map(([c, o, p]) => cvItem(c, o, p)).join('') : empty('Sin registros.');
+        case 'articulos':
+          return (m.pubs || []).length ? m.pubs.map(([t, d, a]) => cvItem(t, `Columna en Goberna${AREA[a] ? ' · ' + AREA[a].name : ''}`, fmtDate(d, { day: 'numeric', month: 'long', year: 'numeric' }))).join('') : empty('Aún no hay artículos publicados.');
+        case 'ponencias':
+          return (m.talks || []).length ? `<div class="gal">${m.talks.map(([t, ev, y, city]) => `<figure class="gal__item"><span class="gal__ico">${icon('mic')}</span><figcaption><b>${esc(t)}</b><small>${esc(ev)} · ${esc(y)}${city ? ' · ' + esc(city) : ''}</small></figcaption></figure>`).join('')}</div>` : empty('Aún no hay ponencias registradas.');
+        case 'certificados': {
+          const list = (m.edu || []).map(([t, i, y]) => [t, i, y]);
+          list.push([`${TIER[m.level].name} · Red Internacional de Consultores`, `Goberna · Código ${m.code}`, m.since]);
+          return `<div class="certs">${list.map(([t, i, y]) => `<div class="cert"><span class="cert__ico">${icon('award')}</span><div><b>${esc(t)}</b><small>${esc(i)}${y ? ' · ' + esc(y) : ''}</small></div></div>`).join('')}</div>`;
+        }
+        case 'comentarios':
+          return (m.comments || []).length ? `<div class="quotes">${m.comments.map(([q, who, org]) => `<blockquote class="quote"><p>“${esc(q)}”</p><footer><b>${esc(who)}</b><small>${esc(org)} · cliente derivado por Goberna</small></footer></blockquote>`).join('')}</div>` : empty('Aún no hay comentarios de clientes.');
         default:
-          return `<div class="spec-grid">${m.areas.map((a) => { const i = D.areas.findIndex((x) => x.id === a); return `<div class="spec"><span class="spec__n">${String(i + 1).padStart(2, '0')}</span><div><h4>${esc(AREA[a].name)}</h4><p>${esc(AREA[a].desc)}</p></div></div>`; }).join('')}</div>`;
+          return (m.edu || []).length ? m.edu.map(([t, i, y]) => cvItem(t, i, y)).join('') : empty('Sin registros.');
       }
     },
     mount(root) {
       const view = $('[data-view]', root);
       if (!this.m) return;
       view.addEventListener('click', (e) => {
+        const pv = e.target.closest('[data-pv]');
+        if (pv) {
+          this.view = pv.dataset.pv; store.set('profileView', this.view);
+          $$('[data-pv]', view).forEach((x) => x.classList.toggle('is-active', x === pv));
+          $('[data-pview]', view).innerHTML = this.viewHTML();
+          return;
+        }
         const b = e.target.closest('[data-tab]'); if (!b) return;
+        this.tab = b.dataset.tab;
         $$('[data-tab]', view).forEach((x) => x.classList.toggle('is-active', x === b));
-        $('[data-tabpanel]', view).innerHTML = this.tabHTML(b.dataset.tab);
+        $('[data-tabpanel]', view).innerHTML = this.tabHTML(this.tab);
       });
     }
   };
@@ -793,7 +917,7 @@
       <p>${fee ? esc(fee.label) + ' · pago único, no reembolsable' : 'Seleccione el tipo de postulación'}</p>
       <hr>
       <div class="k">Si es admitido</div>
-      <p style="margin-top:8px">Membresía desde ${usd(D.tiers[0].price)}/año. Solo se cobra tras la decisión favorable del Comité.</p>
+      <p style="margin-top:8px">Planes de membresía desde ${usd(D.tiers[0].price)}/año. Solo se cobran tras la decisión favorable del Comité.</p>
     </div>
     <div class="save-note" data-saved>${icon('check')}Borrador guardado automáticamente</div>
     <div class="demo-box">
@@ -950,7 +1074,7 @@
           <div class="subhead">Declaraciones</div>
           <div style="display:grid;gap:14px">
             <label class="check ${E.veracidad ? 'is-invalid' : ''}"><input type="checkbox" name="veracidad" ${d.veracidad ? 'checked' : ''}><span>Declaro bajo juramento que la información y los documentos presentados son verdaderos y autorizo su verificación.</span></label>
-            <label class="check ${E.etica ? 'is-invalid' : ''}"><input type="checkbox" name="etica" ${d.etica ? 'checked' : ''}><span>He leído y me comprometo a cumplir el <a href="#/membresia?s=etica" target="_blank">Código de Ética de la RIC</a>.</span></label>
+            <label class="check ${E.etica ? 'is-invalid' : ''}"><input type="checkbox" name="etica" ${d.etica ? 'checked' : ''}><span>Firmo y me comprometo a cumplir el <a href="#/membresia?s=etica" target="_blank">Código de Ética de la RIC</a>: confidencialidad, ética y exclusividad.</span></label>
             <label class="check ${E.datos ? 'is-invalid' : ''}"><input type="checkbox" name="datos" ${d.datos ? 'checked' : ''}><span>Autorizo el tratamiento de mis datos personales para el proceso de admisión y entiendo que el derecho de postulación no es reembolsable.</span></label>
           </div>
           <div class="subhead">Método de pago</div>
@@ -1119,11 +1243,9 @@
   const STATUS_LABEL = { recibida: ['Recibida', 'info'], verificacion: ['En verificación', 'info'], evaluacion: ['En evaluación', 'warn'], entrevista: ['Entrevista', 'warn'], admitida: ['Admitida', 'ok'], no_admitida: ['No admitida', 'err'] };
   const stageIndex = (s) => ({ recibida: 0, verificacion: 1, evaluacion: 2, entrevista: 3, admitida: 4, no_admitida: 4 }[s] ?? 0);
   const statusPill = (s) => { const [l, c] = STATUS_LABEL[s] || [s, 'muted']; return `<span class="status status--${c}">${l}</span>`; };
-  const seniorEligible = (app) => yearsNum(app.anios) >= 5 && (app.campanas || []).length >= 3;
-
   const Tracking = {
     title: 'Seguimiento de postulación',
-    billing: 'mensual', plan: 'miembro',
+    billing: 'mensual', plan: 'profesional',
     render(seg) {
       const id = seg[1] || '';
       const app = this.app = id ? findApplication(id) : null;
@@ -1178,17 +1300,12 @@
 </div></section></div>`;
     },
     activateHTML() {
-      const app = this.app; const eligible = seniorEligible(app);
-      if (this.plan === 'senior' && !eligible) this.plan = 'miembro';
+      const app = this.app;
       const t = TIER[this.plan];
-      return `<div class="panel__head"><div class="step-k">Último paso</div><h2>Active su membresía</h2><p>Elija su nivel; la membresía se paga una vez al año. Su perfil se publicará en el directorio con el código CC ${esc(app.code)}.</p></div>
+      return `<div class="panel__head"><div class="step-k">Último paso</div><h2>Active su membresía</h2><p>Elija su plan y pague para activarlo. Su perfil se publicará en el directorio con el código CC ${esc(app.code)} y sus medallas de especialidad.</p></div>
       <div class="panel__body">
         <div class="choices choices--3">
-          ${D.tiers.map((x) => {
-            const disabled = x.invite || (x.id === 'senior' && !eligible);
-            const reason = x.invite ? 'Solo por invitación del Comité' : x.id === 'senior' && !eligible ? 'Requiere 5+ años y 3+ campañas documentadas' : x.desc;
-            return `<label class="choice ${disabled ? 'is-disabled' : ''}"><input type="radio" name="plan" value="${x.id}" ${this.plan === x.id ? 'checked' : ''} ${disabled ? 'disabled' : ''}><span class="choice__box"><span class="choice__top"><span class="choice__title">${esc(x.name)}</span><span class="choice__radio"></span></span><span class="choice__price">${usd(x.price)}<small>/ año</small></span><span class="choice__desc">${esc(reason)}</span></span></label>`;
-          }).join('')}
+          ${D.tiers.map((x) => `<label class="choice"><input type="radio" name="plan" value="${x.id}" ${this.plan === x.id ? 'checked' : ''}><span class="choice__box"><span class="choice__top"><span class="choice__title">${esc(x.name)}</span><span class="choice__radio"></span></span><span class="choice__price">${usd(x.price)}<small>/ año</small></span><span class="choice__desc">${esc(x.desc)}</span></span></label>`).join('')}
         </div>
         <div class="pay-total"><span>${esc(t.name)} · pago anual<br><span style="font-size:12.5px;opacity:.7">Renovación automática · cancele cuando quiera</span></span><b>${usd(t.price)}</b></div>
       </div>
@@ -1239,10 +1356,10 @@
     const s = store.get('session', null);
     if (s) {
       const m = findMember(s.memberId);
-      if (m) return { m: Object.assign({}, m, { level: s.plan }), plan: s.plan, billing: 'anual', since: s.since || todayISO(), demo: false };
+      if (m) { const p = normLevel(s.plan); return { m: Object.assign({}, m, { level: p }), plan: p, billing: 'anual', since: s.since || todayISO(), demo: false }; }
     }
     const base = D.consultants.find((c) => c.id === 'acifuentes') || D.consultants[0];
-    const plan = store.get('demoPlan', base.level);
+    const plan = normLevel(store.get('demoPlan', base.level));
     return { m: Object.assign({}, base, { level: plan }), plan, billing: 'anual', since: `${base.since}-03-01`, demo: true };
   }
   function setPlan(S, plan, billing) {
@@ -1288,17 +1405,17 @@
       const qMonth = Math.floor(now.getMonth() / 3) * 3 + 3;
       const mesa = firstWeekday(now.getFullYear(), qMonth, 2); mesa.setDate(mesa.getDate() + 7);
       const agenda = [
-        [cierre, 'Cierre de edición del mes', `Fecha límite para enviar sus artículos del mes.`],
-        [brief, 'Briefing mensual de coyuntura', 'Sesión virtual para miembros · 19:00 (hora de Lima)'],
-        ...(plan !== 'miembro' ? [[mesa, 'Mesa estratégica cerrada', plan === 'fellow' ? 'Fellows y Senior · agenda regional' : 'Miembros Senior y Fellows']] : []),
+        [cierre, 'Cierre de edición del mes', `Fecha límite para enviar sus columnas del mes.`],
+        ...(plan !== 'vitrina' ? [[brief, 'Webinar exclusivo para miembros', 'Uno cada dos meses · 19:00 (hora de Lima)']] : []),
+        ...(plan === 'elite' ? [[mesa, 'Encuentro privado de networking', 'Con la red internacional · plan Élite']] : []),
         [toDate(D.cohort.starts), `Inicio de la ${D.cohort.name}`, 'Bienvenida a los nuevos miembros de la Red']
       ].sort((a, b) => a[0] - b[0]);
       const leads = store.get('leads', []).filter((l) => l.consultantId === m.id);
       const first = m.name.split(' ')[0];
       return `<div class="p-title"><div><h1>Hola, ${esc(first)}</h1><p>${esc(t.name)} · membresía activa · pago anual</p></div><a class="btn btn--gold btn--sm" href="#/portal/publicaciones">${icon('pen')}Enviar artículo</a></div>
       <div class="kpis">
-        <div class="kpi"><div class="kpi__k">Publicaciones del mes</div><div class="kpi__v">${used}<small> / ${t.quota === Infinity ? '∞' : t.quota}</small></div><div class="meter"><span style="width:${t.quota === Infinity ? 15 : Math.min(100, (used / t.quota) * 100)}%"></span></div></div>
-        <div class="kpi"><div class="kpi__k">Descuento activo</div><div class="kpi__v">${t.discount}%</div><div class="kpi__s">${plan === 'fellow' ? 'En todos los cursos Goberna' : 'Librería y Escuela de Gobierno'}</div></div>
+        <div class="kpi"><div class="kpi__k">Columnas del mes</div><div class="kpi__v">${used}<small> / ${t.quota}</small></div><div class="meter"><span style="width:${Math.min(100, (used / t.quota) * 100)}%"></span></div></div>
+        <div class="kpi"><div class="kpi__k">Medallas en su perfil</div><div class="kpi__v">${(m.areas || []).length}</div><div class="kpi__medals">${medals(m, { size: 'sm' })}</div></div>
         <div class="kpi"><div class="kpi__k">Próxima renovación</div><div class="kpi__v" style="font-size:20px">${fmtDate(nextCharge(since, billing), { day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="kpi__s">${usd(t.price)} · anual</div></div>
         <div class="kpi"><div class="kpi__k">Código CC</div><div class="kpi__v" style="font-size:20px">${esc(m.code)}</div><div class="kpi__s"><a class="link" href="#/verificar/${esc(m.code)}">Verificación pública</a></div></div>
       </div>
@@ -1314,9 +1431,7 @@
       </div>
       <div class="box" style="margin-top:20px">
         <h3>Solicitudes de clientes derivadas</h3>
-        ${plan === 'miembro'
-          ? `<p class="box__sub">Goberna deriva las solicitudes de candidatos, partidos y gobiernos a los miembros Senior y Fellows.</p><a class="btn btn--outline btn--sm" style="margin-top:16px" href="#/portal/facturacion">Conocer el nivel Senior</a>`
-          : leads.length
+        ${leads.length
             ? `<div class="pub-list">${leads.map((l) => `<div class="pub-row"><div><h4>${esc(l.servicio || 'Consultoría')} · ${esc(l.pais || '')}</h4><p>${esc(l.org || l.nombre)} · recibida el ${fmtDate(l.date, { day: 'numeric', month: 'short' })}</p></div><span class="status status--warn">Coordinando con Goberna</span></div>`).join('')}</div>`
             : `<p class="box__sub">Aún no hay solicitudes dirigidas a su perfil. Cuando un cliente lo solicite desde el directorio, aparecerá aquí.</p>`}
       </div>`;
@@ -1324,14 +1439,14 @@
     publicaciones() {
       const { m, plan } = this.S; const t = TIER[plan];
       const pubs = pubsOf(m); const used = monthUsed(pubs);
-      const full = t.quota !== Infinity && used >= t.quota;
+      const full = used >= t.quota;
       const statusP = { publicado: ['Publicado', 'ok'], revision: ['En revisión editorial', 'warn'] };
-      return `<div class="p-title"><div><h1>Publicaciones</h1><p>Su tribuna como articulista de Goberna. Cuota mensual: ${t.quota === Infinity ? 'ilimitada' : t.quota + ' artículos'}.</p></div></div>
+      return `<div class="p-title"><div><h1>Publicaciones</h1><p>Su tribuna de opinión en GOBERNA Reports. Hasta ${t.quota} columnas al mes.</p></div></div>
       <div class="p-grid" style="margin-top:0">
         <div class="box">
           <h3>Enviar un artículo</h3><p class="box__sub">El equipo editorial revisa estilo y rigor antes de publicar con su firma y código CC.</p>
           ${full
-            ? `<div class="notice notice--warn" style="margin-top:18px">${icon('clock')}<div>Ya utilizó sus ${t.quota} publicaciones de este mes. La cuota se renueva el día 1. ${plan === 'miembro' ? '<a class="link" href="#/portal/facturacion">Con el nivel Senior publica 4 al mes.</a>' : ''}</div></div>`
+            ? `<div class="notice notice--warn" style="margin-top:18px">${icon('clock')}<div>Ya utilizó sus ${t.quota} columnas de este mes. La cuota se renueva el día 1.</div></div>`
             : `<form data-pubform style="margin-top:20px;display:grid;gap:18px">
               <label class="field"><span class="field__label">Título <i>*</i></span><input name="title" required maxlength="120"></label>
               <label class="field"><span class="field__label">Área <i>*</i></span><select name="area" required><option value="">Seleccione…</option>${D.areas.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></label>
@@ -1343,8 +1458,8 @@
         </div>
         <div class="box">
           <h3>Este mes</h3>
-          <div class="kpi__v" style="margin-top:12px">${used}<small> / ${t.quota === Infinity ? '∞' : t.quota}</small></div>
-          <div class="meter"><span style="width:${t.quota === Infinity ? 15 : Math.min(100, (used / t.quota) * 100)}%"></span></div>
+          <div class="kpi__v" style="margin-top:12px">${used}<small> / ${t.quota}</small></div>
+          <div class="meter"><span style="width:${Math.min(100, (used / t.quota) * 100)}%"></span></div>
           <ul class="benefit-list" style="margin-top:18px">
             <li>${icon('check')}Extensión sugerida: 800 – 1.500 palabras.</li>
             <li>${icon('check')}Análisis propio; se citan las fuentes.</li>
@@ -1358,21 +1473,24 @@
       </div>`;
     },
     beneficios() {
-      const { m, plan } = this.S; const t = TIER[plan]; const idx = { miembro: 1, senior: 2, fellow: 3 }[plan];
+      const { m, plan } = this.S; const t = TIER[plan]; const idx = { vitrina: 1, profesional: 2, elite: 3 }[plan];
       const suffix = m.code.replace(/\D/g, '').slice(-5);
-      const tierOf = (row) => (row[1] !== false ? null : row[2] !== false ? 'Senior' : 'Fellow');
-      return `<div class="p-title"><div><h1>Beneficios</h1><p>Lo que incluye su nivel ${esc(t.name)}.</p></div></div>
+      const tierOf = (row) => (row[1] !== false ? null : row[2] !== false ? 'Profesional' : 'Élite');
+      const elite = plan === 'elite';
+      return `<div class="p-title"><div><h1>Beneficios</h1><p>Lo que incluye su ${esc(t.name)}.</p></div></div>
       <div class="p-grid" style="margin-top:0;grid-template-columns:1fr 1fr">
-        <div class="box">${icon('book', 'ico--lg')}<h3 style="margin-top:14px">Librería Goberna</h3><p class="box__sub">${t.bookDiscount}% de descuento en libros y publicaciones.</p>
-          <div class="codebox"><code>RIC${t.bookDiscount}-LIB${suffix}</code><button class="btn btn--text small" data-copy="RIC${t.bookDiscount}-LIB${suffix}">${icon('copy', 'ico--sm')} Copiar</button></div>
-          <a class="arrow-link" style="margin-top:16px" href="${esc(D.links.libreria)}" target="_blank" rel="noopener">Ir a la Librería ${icon('arrow')}</a></div>
-        <div class="box">${icon('award', 'ico--lg')}<h3 style="margin-top:14px">Escuela de Gobierno</h3><p class="box__sub">${t.discount}% de descuento en ${plan === 'fellow' ? 'todos los cursos, diplomados y programas Goberna' : 'cursos, diplomados y programas'}.</p>
-          <div class="codebox"><code>RIC${t.discount}-ESC${suffix}</code><button class="btn btn--text small" data-copy="RIC${t.discount}-ESC${suffix}">${icon('copy', 'ico--sm')} Copiar</button></div>
-          <a class="arrow-link" style="margin-top:16px" href="${esc(D.links.escuela)}" target="_blank" rel="noopener">Ver la oferta académica ${icon('arrow')}</a></div>
+        <div class="box">${icon('award', 'ico--lg')}<h3 style="margin-top:14px">Certificados, medallas y merchandising</h3>
+          ${elite
+            ? `<p class="box__sub">50% de descuento en certificados físicos, medallas y merchandising de GOBERNA.</p><div class="codebox"><code>RIC50-MER${suffix}</code><button class="btn btn--text small" data-copy="RIC50-MER${suffix}">${icon('copy', 'ico--sm')} Copiar</button></div>`
+            : `<p class="box__sub">El descuento del 50% está incluido en el Plan Élite.</p><a class="arrow-link" style="margin-top:16px" href="#/portal/facturacion">Ver el Plan Élite ${icon('arrow')}</a>`}</div>
+        <div class="box">${icon('book', 'ico--lg')}<h3 style="margin-top:14px">Cursos online de la Escuela de Gobierno</h3>
+          ${elite
+            ? `<p class="box__sub">Acceso libre a todos los nuevos cursos online desde su lanzamiento.</p><a class="arrow-link" style="margin-top:16px" href="${esc(D.links.escuela)}" target="_blank" rel="noopener">Ver la oferta académica ${icon('arrow')}</a>`
+            : `<p class="box__sub">El acceso libre a los nuevos cursos online está incluido en el Plan Élite.</p><a class="arrow-link" style="margin-top:16px" href="#/portal/facturacion">Ver el Plan Élite ${icon('arrow')}</a>`}</div>
       </div>
       <div class="box" style="margin-top:20px"><h3>Todo lo que incluye la Red</h3>
         <ul class="benefit-list" style="margin-top:10px">${D.compare.map((r) => { const v = r[idx]; const has = v !== false; return `<li class="${has ? '' : 'is-locked'}">${icon(has ? 'check' : 'lock')}<span>${esc(r[0])}${has && v !== true ? ` · <b>${esc(v)}</b>` : ''}</span>${has ? '' : `<em>${tierOf(r)}</em>`}</li>`; }).join('')}</ul>
-        ${plan !== 'fellow' ? `<a class="btn btn--outline btn--sm" style="margin-top:18px" href="#/portal/facturacion">Ver opciones de nivel</a>` : ''}
+        ${plan !== 'elite' ? `<a class="btn btn--outline btn--sm" style="margin-top:18px" href="#/portal/facturacion">Ver otros planes</a>` : ''}
       </div>`;
     },
     credencial() {
@@ -1381,7 +1499,9 @@
       const li = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(t.name + ' · Red Internacional de Consultores')}&organizationName=${encodeURIComponent('Goberna')}&issueYear=${encodeURIComponent(m.since)}&certId=${encodeURIComponent(m.code)}&certUrl=${encodeURIComponent(vurl)}`;
       const snippet = `<a href="${vurl}" target="_blank" rel="noopener">${t.name} · Red Internacional de Consultores Goberna · CC ${m.code}</a>`;
       return `<div class="p-title"><div><h1>Credencial</h1><p>Su acreditación, verificable por cualquier persona con su código CC.</p></div></div>
-      <div class="box" style="display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center">
+      ${plan === 'vitrina'
+        ? `<div class="box"><h3>Carnet digital de consultor verificable</h3><p class="box__sub">El carnet está incluido desde el Plan Profesional. Con el Plan Vitrina cuenta con la insignia digital de miembro RIC, que puede usar en su LinkedIn y en su firma de correo.</p><a class="btn btn--outline btn--sm" style="margin-top:16px" href="#/portal/facturacion">Ver el Plan Profesional</a></div>`
+        : `<div class="box" style="display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center">
         <div style="padding:20px;perspective:1200px">${cred(m, { cls: 'print-target' })}</div>
         <div style="display:grid;gap:12px;align-content:start">
           <a class="btn btn--navy" href="${li}" target="_blank" rel="noopener">${icon('linkedin')}Añadir a LinkedIn</a>
@@ -1389,7 +1509,7 @@
           <button class="btn btn--line" data-print>${icon('print')}Imprimir o guardar en PDF</button>
           <a class="btn btn--text small" style="justify-content:flex-start" href="#/verificar/${esc(m.code)}">Ver la página de verificación pública →</a>
         </div>
-      </div>
+      </div>`}
       <div class="box" style="margin-top:20px"><h3>Insignia para su sitio web o firma</h3><p class="box__sub">Copie este código para enlazar su credencial verificada.</p>
         <textarea class="input" readonly rows="3" style="height:auto;padding:12px;margin-top:14px;font-family:monospace;font-size:13px">${esc(snippet)}</textarea>
         <button class="btn btn--text small" style="margin-top:10px" data-copy="${esc(snippet)}">${icon('copy', 'ico--sm')} Copiar código</button>
@@ -1401,13 +1521,13 @@
       const rows = []; let n = 0; let d = toDate(since);
       while (d <= new Date() && n < 600) { rows.push(new Date(d)); n += step; d = addMonths(since, n); }
       const last = rows.slice(-6).reverse();
-      return `<div class="p-title"><div><h1>Membresía y pagos</h1><p>Nivel actual: ${esc(t.name)} · pago anual.</p></div></div>
+      return `<div class="p-title"><div><h1>Membresía y pagos</h1><p>Plan actual: ${esc(t.name)} · pago anual.</p></div></div>
       <div class="box">
         <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center">
-          <div><h3>Cambiar de nivel</h3><p class="box__sub">El cambio se aplica en la próxima renovación (${fmtDate(nextCharge(since, billing))}).</p></div>
+          <div><h3>Cambiar de plan</h3><p class="box__sub">El cambio se aplica en la próxima renovación (${fmtDate(nextCharge(since, billing))}).</p></div>
         </div>
         <div class="choices choices--3" style="margin-top:22px">
-          ${D.tiers.map((x) => `<label class="choice ${x.invite && plan !== 'fellow' ? 'is-disabled' : ''}"><input type="radio" name="plan" value="${x.id}" ${plan === x.id ? 'checked' : ''} ${x.invite && plan !== 'fellow' ? 'disabled' : ''}><span class="choice__box"><span class="choice__top"><span class="choice__title">${esc(x.name)}</span><span class="choice__radio"></span></span><span class="choice__price">${usd(x.price)}<small>/ año</small></span><span class="choice__desc">${x.invite ? 'Solo por invitación del Comité' : x.id === 'senior' ? 'Requiere 5+ años y 3+ campañas documentadas; sujeto a validación.' : esc(x.desc)}</span></span></label>`).join('')}
+          ${D.tiers.map((x) => `<label class="choice"><input type="radio" name="plan" value="${x.id}" ${plan === x.id ? 'checked' : ''}><span class="choice__box"><span class="choice__top"><span class="choice__title">${esc(x.name)}</span><span class="choice__radio"></span></span><span class="choice__price">${usd(x.price)}<small>/ año</small></span><span class="choice__desc">${esc(x.desc)}</span></span></label>`).join('')}
         </div>
       </div>
       <div class="box" style="margin-top:20px"><h3>Historial de pagos</h3>
@@ -1433,7 +1553,7 @@
         if (e.target.name === 'file' && e.target.files[0]) { const n = $('[data-filename]', view); if (n) n.textContent = e.target.files[0].name; }
       });
       view.addEventListener('input', (e) => {
-        if (e.target.name === 'plan') { setPlan(this.S, e.target.value, this.S.billing); toast(`Nivel actualizado a ${TIER[e.target.value].name}`); router({ keepScroll: true }); }
+        if (e.target.name === 'plan') { setPlan(this.S, e.target.value, this.S.billing); toast(`Plan actualizado a ${TIER[e.target.value].name}`); router({ keepScroll: true }); }
       });
       view.addEventListener('click', (e) => {
         const b = e.target.closest('[data-billing]');
@@ -1667,8 +1787,9 @@
       e.preventDefault();
       let ok = true;
       $$('[required]', form).forEach((el) => {
-        const bad = !el.value.trim() || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim()));
-        el.closest('.field').classList.toggle('is-invalid', bad); if (bad) ok = false;
+        const bad = el.type === 'checkbox' ? !el.checked : (!el.value.trim() || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim())));
+        const box = el.closest('.field') || el.closest('.check');
+        if (box) box.classList.toggle('is-invalid', bad); if (bad) ok = false;
       });
       if (!ok) { const f = $('.is-invalid input, .is-invalid select, .is-invalid textarea', form); if (f) f.focus(); return; }
       onSubmit(Object.fromEntries(new FormData(form).entries()));
@@ -1915,7 +2036,51 @@
     }
   };
 
-  const ROUTES = { '': Home, directorio: Directory, consultor: Profile, membresia: Membership, postular: Apply, seguimiento: Tracking, portal: Portal, comite: Committee, verificar: Verify, expediente: Dossier };
+  /* ======================================================================
+     BOLSA DE TRABAJO
+     ====================================================================== */
+  const Jobs = {
+    title: 'Bolsa de trabajo',
+    render() {
+      return `<div data-view="jobs">
+<section class="phead on-dark">
+  <div class="container">
+    <div class="crumbs"><a href="#/">La Red</a><span>/</span><span>Bolsa de trabajo</span></div>
+    <h1>Bolsa de trabajo</h1>
+    <p class="lead">Encargos de candidaturas, partidos y gobiernos que llegan a Goberna y se ofrecen a los consultores de la Red.</p>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="container container--narrow">
+    <div class="notice">${icon('clock')}<div>Los miembros del <b>Plan Profesional</b> y del <b>Plan Élite</b> ven las ofertas nuevas antes que el resto. Para postular a un encargo hay que ser miembro de la Red.</div></div>
+    <div class="jobs">
+      ${D.jobs.map((j) => `<article class="job">
+        ${medal(j.area, { size: 'md' })}
+        <div class="job__txt">
+          <h3>${esc(j.title)}</h3>
+          <p>${esc(j.who)} · ${flag(j.country)}${esc(j.country)}</p>
+          <span class="job__meta">${esc(AREA[j.area] ? AREA[j.area].name : '')} · ${esc(j.term)}</span>
+        </div>
+        <div class="job__side">
+          ${j.days <= 4 ? '<span class="job__early">Acceso anticipado</span>' : ''}
+          <small>Publicada hace ${j.days} días</small>
+          <a class="btn btn--outline btn--sm" href="#/membresia">Quiero postular</a>
+        </div>
+      </article>`).join('')}
+    </div>
+    <p class="small muted" style="margin-top:18px">Ofertas de ejemplo para el prototipo.</p>
+    <div class="clients--min jobs__cta">
+      <h2 class="section-title">¿Busca un consultor para su proyecto?</h2>
+      <p class="lead">Cuéntenos su encargo y lo ofrecemos a los consultores acreditados de la Red.</p>
+      <div style="margin-top:22px"><button class="btn btn--navy" data-lead="">Publicar un encargo</button></div>
+    </div>
+  </div>
+</section>
+</div>`;
+    }
+  };
+
+  const ROUTES = { '': Home, bolsa: Jobs, directorio: Directory, consultor: Profile, membresia: Membership, postular: Apply, seguimiento: Tracking, portal: Portal, comite: Committee, verificar: Verify, expediente: Dossier };
   const NAV_KEY = { consultor: 'directorio', seguimiento: 'portal' };
   let cleanups = [];
   function onCleanup(fn) { if (typeof fn === 'function') cleanups.push(fn); }
@@ -1950,6 +2115,7 @@
   document.addEventListener('click', (e) => {
     const lead = e.target.closest('[data-lead]'); if (lead) { e.preventDefault(); openLead(lead.dataset.lead); return; }
     const rec = e.target.closest('[data-recommend]'); if (rec) { openRecommend(rec.dataset.recommend); return; }
+    if (e.target.closest('[data-ethics]')) { openEthics(); return; }
     const cp = e.target.closest('[data-copy]'); if (cp) { e.preventDefault(); copy(cp.dataset.copy); return; }
     const sc = e.target.closest('[data-scrollto]'); if (sc) { const t = document.getElementById(sc.dataset.scrollto); if (t) t.scrollIntoView({ behavior: 'smooth' }); return; }
     const dl = e.target.closest('a[download]');
