@@ -6,9 +6,9 @@ Prototipo funcional. Abra `index.html` en el navegador: no requiere instalación
 
 Todo el modelo de negocio está en `assets/js/data.js`:
 
-- `cohort`: convocatoria vigente (fechas de cierre, decisión, inicio y cupos).
-- `fees`: derecho de postulación (US$50 externos, US$30 estudiantes).
-- `tiers`: los tres planes de membresía (Vitrina US$99, Profesional US$299, Élite US$599, precio ANUAL) con sus beneficios; `allPlans` y `compare` son lo común a todos y la tabla comparativa.
+- `cohort`: datos de la antigua convocatoria por cohortes. Ya no se muestran en el sitio público; solo los usa el panel interno.
+- `fees`: antiguo derecho de postulación. Ya no se cobra: se paga solo el plan anual. Queda para los expedientes de ejemplo.
+- `tiers`: los cuatro planes oficiales de membresía (RIC Profesional US$99, RIC Internacional US$299, RIC Premium US$599 y Círculo Goberna US$999, precio ANUAL) con sus beneficios; `books` es el % de descuento en libros de cada plan. `plansNote` es la nota del asterisco; `allPlans` y `compare` son lo común a todos y la tabla comparativa (una columna por plan, en el mismo orden que `tiers`). Los ids de plan son `profesional`, `internacional`, `premium` y `circulo`, y son también el `level` de cada consultor.
 - `ethics`: los tres compromisos del Código de ética (Confidencialidad, Ética y Exclusividad).
 - `areas`: las siete áreas de especialización; cada una es una medalla en el perfil del consultor.
 - `jobs`: ofertas de ejemplo de la bolsa de trabajo.
@@ -21,15 +21,15 @@ Todo el modelo de negocio está en `assets/js/data.js`:
 | Ruta | Para quién |
 |---|---|
 | `#/` | Página principal de la RIC |
-| `#/bolsa` | Bolsa de trabajo (encargos para consultores) |
+| `#/bolsa` | Aviso público de la bolsa de trabajo (contenido bloqueado). Los miembros van a `#/portal/bolsa`, donde están los encargos |
 | `#/directorio` | Directorio con mapa de la red y filtros |
-| `#/consultor/:id` | Perfil público del consultor, con foto o con carnet (`?v=carnet`) |
+| `#/consultor/:id` | Perfil público del consultor, con su carné y código de verificación |
 | `#/membresia` | Niveles, comparación y Código de Ética |
-| `#/postular` | Formulario de postulación en 7 pasos |
-| `#/seguimiento/:id` | Estado de la postulación y activación de la membresía |
+| `#/postular` | «Sé parte de la RIC»: formulario en 7 pasos (`?plan=premium` deja el plan marcado). El último paso firma el código de ética y paga el plan; al pagar se crea el miembro |
+| `#/seguimiento/:id` | Interno (sin enlace público): estado de postulaciones de ejemplo |
 | `#/expediente/:id` | Expediente de postulación en formato A4, listo para imprimir o guardar en PDF (modelos en `muestras/`) |
 | `#/portal` | Portal del miembro: publicaciones, beneficios, credencial y pagos |
-| `#/comite` | Panel interno del Comité de Admisión |
+| `#/comite` | Interno (sin enlace público): panel de evaluación de ejemplo |
 | `#/verificar/:codigo` | Verificación pública de la credencial |
 
 ## Pendiente para producción

@@ -55,100 +55,103 @@ window.RIC = {
     }
   },
 
-  /* Planes de membresía (precio ANUAL en USD). Revisión de diciembre 2026: tres planes. */
+  /* Planes oficiales de membresía (precio ANUAL en USD): RIC Profesional, RIC Internacional, RIC Premium y Círculo Goberna. */
   tiers: [
     {
-      id: 'vitrina', name: 'Plan Vitrina', short: 'Vitrina', kicker: 'Visibilidad',
-      price: 99, quota: 2,
-      desc: 'Su perfil en la Red, con medallas de especialidad y solicitudes de trabajo a través de Goberna.',
+      id: 'profesional', name: 'RIC Profesional', short: 'Profesional', kicker: 'Visibilidad',
+      price: 99, quota: 2, books: 10, top: [0, 1, 2],
+      desc: 'Tu perfil en la Red, recomendado por GOBERNA, con columna propia y acceso a proyectos.',
       features: [
-        'Perfil profesional en el directorio de la Red Internacional de Consultores.',
-        'Medallas de especialidad visibles en tu perfil.',
-        'Recomendación de GOBERNA ante clientes que buscan consultores.',
-        'Recibe solicitudes de trabajo a través de GOBERNA.',
-        'Publica hasta dos columnas de opinión al mes en GOBERNA Reports.',
-        'Insignia digital de miembro RIC para tu LinkedIn y tu firma de correo.',
-        'Ingreso a la comunidad privada de consultores de la RIC.'
+        'Perfil profesional y recomendación de Goberna.',
+        'Columnista Goberna: publica tus propios artículos.',
+        'Acceso a bolsa de trabajo y proyectos.',
+        '10% de descuento en libros físicos.*'
       ]
     },
     {
-      id: 'profesional', name: 'Plan Profesional', short: 'Profesional', kicker: 'Presencia',
-      price: 299, quota: 2, featured: true,
-      desc: 'Para quien quiere estar en primera fila en los foros, los eventos y la bolsa de trabajo.',
+      id: 'internacional', name: 'RIC Internacional', short: 'Internacional', kicker: 'Presencia',
+      price: 299, quota: 2, books: 15, featured: true, top: [0, 1, 3],
+      desc: 'Primera fila en los eventos internacionales de GOBERNA, con carné digital personalizado.',
       features: [
-        'Todo lo del Plan Vitrina.',
-        'Asiento VIP libre en todos los foros y eventos de GOBERNA.',
-        'Carnet digital de consultor verificable.',
-        'Acceso anticipado a las ofertas de la bolsa de trabajo.',
-        'Una entrada con descuento para un invitado por evento.',
-        'Webinars exclusivos para miembros, uno cada dos meses.'
+        'Todo el plan Profesional, más:',
+        'Acceso VIP a eventos internacionales públicos de Goberna.',
+        'Ubicación preferente en la zona delantera.',
+        'Carné digital personalizado.',
+        '15% de descuento en libros físicos.*'
       ]
     },
     {
-      id: 'elite', name: 'Plan Élite', short: 'Élite', kicker: 'Posicionamiento',
-      price: 599, quota: 2,
-      desc: 'El plan de los referentes de la Red: máxima visibilidad, formación y servicios de marca personal.',
+      id: 'premium', name: 'RIC Premium', short: 'Premium', kicker: 'Formación',
+      price: 599, quota: 2, books: 20, top: [0, 1, 2],
+      desc: 'Todos los cursos online de GOBERNA durante un año, con certificado y carné digital dorado.',
       features: [
-        'Todo lo del Plan Profesional.',
-        'Acceso libre a todos los nuevos cursos online desde su lanzamiento.',
-        'Posición destacada en el directorio.',
-        'Una entrevista o columna destacada al año en las páginas de GOBERNA.',
-        'Posibilidad de postular como ponente en foros o docente de cursos.',
-        '50% de descuento en certificados físicos, medallas y merchandising de GOBERNA.',
-        'Invitación a encuentros privados de networking con la red internacional.',
-        'Diseño de tus tarjetas profesionales.',
-        '60% de descuento en la creación de tu página web personal.'
+        'Todo el plan Internacional, más:',
+        'Todos los cursos online y grabados durante un año.',
+        'Certificados al aprobar cada curso.',
+        'Carné digital dorado.',
+        '20% de descuento y un libro físico de regalo al año.*'
+      ]
+    },
+    {
+      id: 'circulo', name: 'Círculo Goberna', short: 'Círculo Goberna', kicker: 'Círculo selecto',
+      price: 999, quota: 2, books: 25, top: [0, 1, 2],
+      desc: 'El club selecto de empresarios y políticos latinoamericanos, con encuentro privado anual.',
+      features: [
+        'Todo el plan Premium, más:',
+        'Club selecto de empresarios y políticos latinoamericanos.',
+        'Encuentro privado anual en Miami o Europa.',
+        'Negocios, inteligencia estratégica y proyectos de desarrollo.',
+        'Carné exclusivo, pin y medalla de miembro.',
+        '25% de descuento y dos libros físicos al año, uno autografiado.*',
+        'Creación de página web del perfil profesional.'
       ]
     }
   ],
 
+  /* Nota al pie de los asteriscos de los planes */
+  plansNote: '* Condiciones del descuento en libros por definir.',
+
   /* Lo que incluyen todos los planes */
   allPlans: [
-    'Firma del código de ética al afiliarte',
-    'Pago mensual o anual, con descuento por pago anual',
-    'Un mes gratis por cada nuevo miembro que recomiendes'
+    'Planes anuales',
+    'Firma del código de ética al afiliarte'
   ],
 
-  /* Tabla comparativa: [concepto, vitrina, profesional, élite]; true = incluido, false = no */
+  /* Tabla comparativa: [concepto, profesional, internacional, premium, círculo]; true = incluido, false = no, texto = detalle */
   compare: [
-    ['Perfil profesional en el directorio', true, true, true],
-    ['Medallas de especialidad en el perfil', true, true, true],
-    ['Recomendación de GOBERNA ante clientes', true, true, true],
-    ['Solicitudes de trabajo a través de GOBERNA', true, true, true],
-    ['Columnas de opinión en GOBERNA Reports', '2 al mes', '2 al mes', '2 al mes'],
-    ['Insignia digital RIC para LinkedIn y firma de correo', true, true, true],
-    ['Comunidad privada de consultores', true, true, true],
-    ['Asiento VIP libre en foros y eventos', false, true, true],
-    ['Carnet digital de consultor verificable', false, true, true],
-    ['Acceso anticipado a la bolsa de trabajo', false, true, true],
-    ['Entrada con descuento para un invitado por evento', false, true, true],
-    ['Webinars exclusivos para miembros', false, 'Cada 2 meses', 'Cada 2 meses'],
-    ['Acceso libre a nuevos cursos online', false, false, true],
-    ['Posición destacada en el directorio', false, false, true],
-    ['Entrevista o columna destacada al año', false, false, true],
-    ['Postular como ponente o docente de cursos', false, false, true],
-    ['50% en certificados físicos, medallas y merchandising', false, false, true],
-    ['Encuentros privados de networking internacional', false, false, true],
-    ['Diseño de tus tarjetas profesionales', false, false, true],
-    ['60% en la creación de tu página web personal', false, false, true]
+    ['Perfil profesional y recomendación de Goberna', true, true, true, true],
+    ['Medallas de especialidad en el perfil', true, true, true, true],
+    ['Columnista Goberna: publica tus propios artículos', true, true, true, true],
+    ['Acceso a bolsa de trabajo y proyectos', true, true, true, true],
+    ['Descuento en libros físicos*', '10%', '15%', '20%', '25%'],
+    ['Libros físicos de regalo al año*', false, false, '1 libro', '2 libros (1 autografiado)'],
+    ['Acceso VIP a eventos internacionales públicos de Goberna', false, true, true, true],
+    ['Ubicación preferente en la zona delantera', false, true, true, true],
+    ['Carné digital', false, 'Personalizado', 'Dorado', 'Exclusivo, con pin y medalla'],
+    ['Todos los cursos online y grabados durante un año', false, false, true, true],
+    ['Certificados al aprobar cada curso', false, false, true, true],
+    ['Club selecto de empresarios y políticos latinoamericanos', false, false, false, true],
+    ['Encuentro privado anual en Miami o Europa', false, false, false, true],
+    ['Negocios, inteligencia estratégica y proyectos de desarrollo', false, false, false, true],
+    ['Creación de página web del perfil profesional', false, false, false, true]
   ],
 
   /* Código de ética del Consultor: los tres compromisos que se firman al afiliarse */
   ethics: [
-    { id: 'confidencialidad', icon: 'lock', name: 'Confidencialidad', text: 'El código de ética del Consultor exige el secreto de confidencia del Consultor – Candidato por encima de cualquier circunstancia social, legal o comercial.' },
-    { id: 'etica', icon: 'seal', name: 'Ética', text: 'Un Consultor político profesional no usa información privilegiada para dañar o perjudicar a un cliente.' },
-    { id: 'exclusividad', icon: 'users', name: 'Exclusividad', text: 'Un Consultor político profesional no asesora a dos candidatos competidores.' }
+    { id: 'confidencialidad', icon: 'lock', name: 'Confidencialidad', short: 'Lo que el cliente te confía queda entre ustedes.', text: 'El código de ética del Consultor exige el secreto de confidencia del Consultor – Candidato por encima de cualquier circunstancia social, legal o comercial.' },
+    { id: 'etica', icon: 'seal', name: 'Ética', short: 'Nunca usas información de un cliente en su contra.', text: 'Un Consultor político profesional no usa información privilegiada para dañar o perjudicar a un cliente.' },
+    { id: 'exclusividad', icon: 'users', name: 'Exclusividad', short: 'No asesoras a dos candidatos que compiten entre sí.', text: 'Un Consultor político profesional no asesora a dos candidatos competidores.' }
   ],
 
   /* Áreas de especialización. Cada una es una medalla en el perfil del consultor. */
   areas: [
-    { id: 'electoral', icon: 'ballot', name: 'Estrategia Política Electoral', tag: 'Campañas y voto', desc: 'Diseño y dirección de campañas, investigación del electorado, mensaje y despliegue territorial.' },
-    { id: 'parlamentaria', icon: 'capitol', name: 'Estrategia Política Parlamentaria', tag: 'Congreso y agenda legislativa', desc: 'Gestión legislativa, construcción de mayorías y agenda parlamentaria.' },
-    { id: 'tecnopolitica', icon: 'chip', name: 'Tecnopolítica', tag: 'Datos, IA y redes', desc: 'Datos, plataformas digitales, inteligencia artificial y movilización en red.' },
-    { id: 'gubernamental', icon: 'landmark', name: 'Estrategia Política Gubernamental', tag: 'Gobernar y comunicar', desc: 'Gobernabilidad, comunicación de gobierno y gestión de crisis.' },
-    { id: 'inteligencia', icon: 'eye', name: 'Inteligencia y Contrainteligencia', tag: 'Riesgo y protección', desc: 'Análisis de riesgo, construcción de escenarios y protección de la información estratégica.' },
-    { id: 'oratoria', icon: 'mic', name: 'Oratoria Política', tag: 'Discurso y debate', desc: 'Discurso, debate, media training y presencia pública.' },
-    { id: 'psicosociales', icon: 'radar', name: 'Operaciones Psicológicas y Psicosociales', tag: 'Opinión y narrativa', desc: 'Investigación de opinión, narrativa y comportamiento social aplicados a la comunicación estratégica.' }
+    { id: 'electoral', icon: 'ballot', name: 'Estrategia Política Electoral', tag: 'Diseña y dirige campañas para ganar elecciones.', desc: 'Diseño y dirección de campañas, investigación del electorado, mensaje y despliegue territorial.' },
+    { id: 'parlamentaria', icon: 'capitol', name: 'Estrategia Política Parlamentaria', tag: 'Asesora bancadas y agendas en el Congreso.', desc: 'Gestión legislativa, construcción de mayorías y agenda parlamentaria.' },
+    { id: 'tecnopolitica', icon: 'chip', name: 'Tecnopolítica', tag: 'Usa datos, IA y redes para la acción política.', desc: 'Datos, plataformas digitales, inteligencia artificial y movilización en red.' },
+    { id: 'gubernamental', icon: 'landmark', name: 'Estrategia Política Gubernamental', tag: 'Ayuda a gobernar y a comunicar la gestión.', desc: 'Gobernabilidad, comunicación de gobierno y gestión de crisis.' },
+    { id: 'inteligencia', icon: 'eye', name: 'Inteligencia y Contrainteligencia', tag: 'Anticipa riesgos y protege la información.', desc: 'Análisis de riesgo, construcción de escenarios y protección de la información estratégica.' },
+    { id: 'oratoria', icon: 'mic', name: 'Oratoria Política', tag: 'Prepara discursos, debates y voceros.', desc: 'Discurso, debate, media training y presencia pública.' },
+    { id: 'psicosociales', icon: 'radar', name: 'Operaciones Psicológicas y Psicosociales', tag: 'Trabaja la opinión pública y la narrativa.', desc: 'Investigación de opinión, narrativa y comportamiento social aplicados a la comunicación estratégica.' }
   ],
 
   /* Bolsa de trabajo: encargos de ejemplo. Reemplazar por las solicitudes reales que reciba Goberna. */
@@ -185,7 +188,7 @@ window.RIC = {
   consultants: [
     {
       id: 'vquintana', photo: 'assets/img/consultores/vquintana.jpg', code: '21GOV00148', name: 'Valeria Quintana Ross', country: 'México', city: 'Ciudad de México', nat: 'Mexicana',
-      level: 'elite', title: 'Estratega electoral y de gobierno', since: 2021, areas: ['electoral', 'gubernamental'],
+      level: 'premium', title: 'Estratega electoral y de gobierno', since: 2021, areas: ['electoral', 'gubernamental'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Dirección de campaña', 'Investigación cualitativa', 'Gestión de crisis', 'Construcción de mensaje'],
       bio: 'Quince años diseñando estrategias electorales y de gobierno en México y Centroamérica. Ha dirigido equipos de campaña en elecciones estatales y municipales, y asesora a gabinetes en comunicación de gobierno y gestión de crisis.',
       edu: [['Maestría en Comunicación Política', 'Universidad Complutense de Madrid', 2012], ['Licenciatura en Ciencia Política', 'UNAM', 2009]],
@@ -195,7 +198,7 @@ window.RIC = {
     },
     {
       id: 'mecheverria', photo: 'assets/img/consultores/mecheverria.jpg', code: '20GOV00093', name: 'Martín Echeverría Salas', country: 'Argentina', city: 'Buenos Aires', nat: 'Argentina',
-      level: 'elite', title: 'Consultor en tecnopolítica y analítica electoral', since: 2020, areas: ['tecnopolitica', 'electoral'],
+      level: 'circulo', title: 'Consultor en tecnopolítica y analítica electoral', since: 2020, areas: ['tecnopolitica', 'electoral'],
       langs: ['Español', 'Inglés (avanzado)', 'Portugués'], skills: ['Analítica electoral', 'Microsegmentación', 'IA aplicada', 'Escucha social'],
       bio: 'Especialista en datos aplicados a la competencia electoral. Ha construido modelos de segmentación y tableros de seguimiento para campañas nacionales y provinciales en el Cono Sur.',
       edu: [['Doctorado en Ciencia Política', 'Universidad de Buenos Aires', 2015], ['Maestría en Ciencia de Datos', 'Universidad de San Andrés', 2011]],
@@ -205,7 +208,7 @@ window.RIC = {
     },
     {
       id: 'lparedes', photo: 'assets/img/consultores/lparedes.jpg', code: '20GOV00117', name: 'Lucía Paredes Villanueva', country: 'Perú', city: 'Lima', nat: 'Peruana',
-      level: 'elite', title: 'Asesora parlamentaria y de oratoria', since: 2020, areas: ['parlamentaria', 'oratoria'],
+      level: 'premium', title: 'Asesora parlamentaria y de oratoria', since: 2020, areas: ['parlamentaria', 'oratoria'],
       langs: ['Español', 'Inglés (intermedio)'], skills: ['Técnica legislativa', 'Negociación', 'Media training', 'Discurso'],
       bio: 'Asesora de bancadas y comisiones en el Congreso peruano durante tres legislaturas. Forma a voceros y candidatos en discurso, debate y negociación política.',
       edu: [['Maestría en Ciencia Política y Gobierno', 'Pontificia Universidad Católica del Perú', 2013], ['Abogada', 'Universidad de Lima', 2009]],
@@ -215,7 +218,7 @@ window.RIC = {
     },
     {
       id: 'acifuentes', photo: 'assets/img/consultores/acifuentes.jpg', code: '22GOV00231', name: 'Andrés Cifuentes Mora', country: 'Colombia', city: 'Bogotá', nat: 'Colombiana',
-      level: 'profesional', title: 'Estratega de comunicación de gobierno', since: 2022, areas: ['gubernamental', 'psicosociales'],
+      level: 'internacional', title: 'Estratega de comunicación de gobierno', since: 2022, areas: ['gubernamental', 'psicosociales'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Comunicación de gobierno', 'Narrativa', 'Gestión de crisis', 'Vocería'],
       bio: 'Diseña estrategias de comunicación para gobiernos locales y entidades públicas, con foco en legitimidad, rendición de cuentas y gestión de crisis.',
       edu: [['Maestría en Gobierno y Políticas Públicas', 'Universidad de los Andes', 2014]],
@@ -225,7 +228,7 @@ window.RIC = {
     },
     {
       id: 'gmontenegro', code: '22GOV00254', name: 'Gabriela Montenegro Ruiz', country: 'Guatemala', city: 'Ciudad de Guatemala', nat: 'Guatemalteca',
-      level: 'profesional', title: 'Consultora en oratoria y media training', since: 2022, areas: ['oratoria', 'electoral'],
+      level: 'internacional', title: 'Consultora en oratoria y media training', since: 2022, areas: ['oratoria', 'electoral'],
       langs: ['Español', 'Inglés (intermedio)'], skills: ['Media training', 'Preparación de debates', 'Discurso', 'Imagen pública'],
       bio: 'Periodista de formación y entrenadora de candidatos y funcionarios. Ha preparado debates presidenciales y municipales en Centroamérica.',
       edu: [['Licenciatura en Ciencias de la Comunicación', 'Universidad de San Carlos de Guatemala', 2010], ['Diplomado en Estrategia Política', 'Escuela de Gobierno Goberna', 2021]],
@@ -235,7 +238,7 @@ window.RIC = {
     },
     {
       id: 'ralvear', photo: 'assets/img/consultores/ralvear.jpg', code: '22GOV00262', name: 'Rodrigo Alvear Benítez', country: 'Ecuador', city: 'Quito', nat: 'Ecuatoriana',
-      level: 'profesional', title: 'Analista de inteligencia estratégica', since: 2022, areas: ['inteligencia', 'gubernamental'],
+      level: 'internacional', title: 'Analista de inteligencia estratégica', since: 2022, areas: ['inteligencia', 'gubernamental'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Análisis de riesgo político', 'Escenarios', 'Mapeo de actores', 'Seguridad de la información'],
       bio: 'Analista de riesgo político y escenarios para gobiernos subnacionales y organizaciones. Diseña sistemas de alerta temprana y protocolos de protección de información.',
       edu: [['Maestría en Relaciones Internacionales', 'FLACSO Ecuador', 2013], ['Especialización en Inteligencia Estratégica', 'Instituto de Altos Estudios Nacionales', 2016]],
@@ -245,7 +248,7 @@ window.RIC = {
     },
     {
       id: 'cibarra', code: '23GOV00305', name: 'Carolina Ibarra Fuentes', country: 'Chile', city: 'Santiago', nat: 'Chilena',
-      level: 'profesional', title: 'Investigadora de opinión pública', since: 2023, areas: ['psicosociales', 'electoral'],
+      level: 'internacional', title: 'Investigadora de opinión pública', since: 2023, areas: ['psicosociales', 'electoral'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Grupos focales', 'Encuestas', 'Análisis de discurso', 'Segmentación psicográfica'],
       bio: 'Socióloga especializada en investigación cualitativa y cuantitativa para campañas y gobiernos. Ha dirigido más de 300 grupos focales en Chile, Perú y Bolivia.',
       edu: [['Magíster en Sociología', 'Universidad de Chile', 2012]],
@@ -255,7 +258,7 @@ window.RIC = {
     },
     {
       id: 'dsantamaria', photo: 'assets/img/consultores/dsantamaria.jpg', code: '23GOV00318', name: 'Diego Santamaría Peña', country: 'República Dominicana', city: 'Santo Domingo', nat: 'Dominicana',
-      level: 'profesional', title: 'Director de campañas territoriales', since: 2023, areas: ['electoral'],
+      level: 'internacional', title: 'Director de campañas territoriales', since: 2023, areas: ['electoral'],
       langs: ['Español', 'Inglés (intermedio)'], skills: ['Organización territorial', 'Día D', 'Movilización', 'Gestión de voluntarios'],
       bio: 'Organizador territorial con experiencia en estructuras de movilización, defensa del voto y operación del día de la elección.',
       edu: [['Maestría en Gerencia Pública', 'Pontificia Universidad Católica Madre y Maestra', 2015]],
@@ -265,7 +268,7 @@ window.RIC = {
     },
     {
       id: 'nferrer', code: '23GOV00327', name: 'Natalia Ferrer Domínguez', country: 'España', city: 'Madrid', nat: 'Española',
-      level: 'profesional', title: 'Consultora en comunicación política digital', since: 2023, areas: ['tecnopolitica', 'oratoria'],
+      level: 'internacional', title: 'Consultora en comunicación política digital', since: 2023, areas: ['tecnopolitica', 'oratoria'],
       langs: ['Español', 'Inglés (nativo)', 'Francés'], skills: ['Estrategia digital', 'Contenido audiovisual', 'Comunidad', 'Publicidad programática'],
       bio: 'Dirige estrategias digitales para candidaturas en España y América Latina. Docente invitada en programas de comunicación política.',
       edu: [['Máster en Comunicación Política e Institucional', 'Universidad Carlos III de Madrid', 2014]],
@@ -275,7 +278,7 @@ window.RIC = {
     },
     {
       id: 'srivas', code: '24GOV00402', name: 'Sebastián Rivas Ocampo', country: 'Bolivia', city: 'La Paz', nat: 'Boliviana',
-      level: 'vitrina', title: 'Consultor en estrategia electoral', since: 2024, areas: ['electoral'],
+      level: 'profesional', title: 'Consultor en estrategia electoral', since: 2024, areas: ['electoral'],
       langs: ['Español'], skills: ['Planificación de campaña', 'Investigación', 'Mensaje'],
       bio: 'Consultor en estrategia electoral para candidaturas municipales y departamentales en Bolivia.',
       edu: [['Licenciatura en Ciencias Políticas', 'Universidad Mayor de San Andrés', 2016], ['Diplomado en Marketing Político', 'Escuela de Gobierno Goberna', 2023]],
@@ -285,7 +288,7 @@ window.RIC = {
     },
     {
       id: 'mcastellanos', code: '24GOV00415', name: 'Mariana Castellanos Ugarte', country: 'Costa Rica', city: 'San José', nat: 'Costarricense',
-      level: 'vitrina', title: 'Asesora legislativa', since: 2024, areas: ['parlamentaria'],
+      level: 'profesional', title: 'Asesora legislativa', since: 2024, areas: ['parlamentaria'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Técnica legislativa', 'Seguimiento de agenda', 'Relaciones institucionales'],
       bio: 'Asesora legislativa con experiencia en comisiones de hacienda y asuntos sociales de la Asamblea Legislativa.',
       edu: [['Maestría en Administración Pública', 'Universidad de Costa Rica', 2017]],
@@ -295,7 +298,7 @@ window.RIC = {
     },
     {
       id: 'tvillalba', code: '24GOV00433', name: 'Tomás Villalba Insfrán', country: 'Paraguay', city: 'Asunción', nat: 'Paraguaya',
-      level: 'vitrina', title: 'Consultor en gestión de crisis', since: 2024, areas: ['gubernamental', 'inteligencia'],
+      level: 'profesional', title: 'Consultor en gestión de crisis', since: 2024, areas: ['gubernamental', 'inteligencia'],
       langs: ['Español', 'Guaraní', 'Inglés (intermedio)'], skills: ['Gestión de crisis', 'Vocería', 'Monitoreo de medios'],
       bio: 'Gestiona crisis reputacionales e institucionales para gobiernos locales y organizaciones políticas.',
       edu: [['Licenciatura en Comunicación', 'Universidad Católica Nuestra Señora de la Asunción', 2014]],
@@ -305,7 +308,7 @@ window.RIC = {
     },
     {
       id: 'facosta', code: '25GOV00508', name: 'Fernanda Acosta Lemos', country: 'Uruguay', city: 'Montevideo', nat: 'Uruguaya',
-      level: 'vitrina', title: 'Estratega digital', since: 2025, areas: ['tecnopolitica'],
+      level: 'profesional', title: 'Estratega digital', since: 2025, areas: ['tecnopolitica'],
       langs: ['Español', 'Portugués', 'Inglés (avanzado)'], skills: ['Pauta digital', 'Analítica', 'Contenido'],
       bio: 'Estratega digital para campañas departamentales y organizaciones de la sociedad civil.',
       edu: [['Licenciatura en Comunicación', 'Universidad de la República', 2018]],
@@ -315,7 +318,7 @@ window.RIC = {
     },
     {
       id: 'jhurtado', code: '25GOV00519', name: 'Javier Hurtado Quispe', country: 'Perú', city: 'Cusco', nat: 'Peruana',
-      level: 'vitrina', title: 'Consultor en campañas regionales y locales', since: 2025, areas: ['electoral', 'gubernamental'],
+      level: 'profesional', title: 'Consultor en campañas regionales y locales', since: 2025, areas: ['electoral', 'gubernamental'],
       langs: ['Español', 'Quechua'], skills: ['Territorio', 'Planificación', 'Comunicación intercultural'],
       bio: 'Abogado y consultor de campañas regionales en el sur andino, con énfasis en comunicación intercultural.',
       edu: [['Abogado', 'Universidad Nacional de San Antonio Abad del Cusco', 2015], ['Programa de Consultoría Política', 'Escuela de Gobierno Goberna', 2024]],
@@ -325,7 +328,7 @@ window.RIC = {
     },
     {
       id: 'psandoval', code: '25GOV00526', name: 'Paula Sandoval Mejía', country: 'Honduras', city: 'Tegucigalpa', nat: 'Hondureña',
-      level: 'vitrina', title: 'Especialista en comunicación de riesgo', since: 2025, areas: ['psicosociales', 'gubernamental'],
+      level: 'profesional', title: 'Especialista en comunicación de riesgo', since: 2025, areas: ['psicosociales', 'gubernamental'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Comunicación de riesgo', 'Investigación social', 'Campañas de bien público'],
       bio: 'Psicóloga social dedicada a la comunicación de riesgo y campañas de comportamiento para instituciones públicas.',
       edu: [['Maestría en Psicología Social', 'Universidad Nacional Autónoma de Honduras', 2016]],
@@ -335,7 +338,7 @@ window.RIC = {
     },
     {
       id: 'rmontalvo', code: '25GOV00531', name: 'Ricardo Montalvo Arce', country: 'Panamá', city: 'Ciudad de Panamá', nat: 'Panameña',
-      level: 'vitrina', title: 'Consultor en oratoria y debate', since: 2025, areas: ['oratoria'],
+      level: 'profesional', title: 'Consultor en oratoria y debate', since: 2025, areas: ['oratoria'],
       langs: ['Español', 'Inglés (avanzado)'], skills: ['Debate', 'Oratoria', 'Storytelling'],
       bio: 'Entrenador de debate y oratoria para candidatos, voceros y equipos parlamentarios.',
       edu: [['Licenciatura en Derecho y Ciencias Políticas', 'Universidad de Panamá', 2013]],
@@ -345,7 +348,7 @@ window.RIC = {
     },
     {
       id: 'emendoza', code: '26GOV00604', name: 'Elena Mendoza Ríos', country: 'Estados Unidos', city: 'Miami', nat: 'Venezolana',
-      level: 'vitrina', title: 'Estratega para el electorado hispano', since: 2026, areas: ['electoral', 'tecnopolitica'],
+      level: 'profesional', title: 'Estratega para el electorado hispano', since: 2026, areas: ['electoral', 'tecnopolitica'],
       langs: ['Español', 'Inglés (nativo)'], skills: ['Electorado hispano', 'Campañas bilingües', 'Pauta digital'],
       bio: 'Estratega bilingüe especializada en campañas dirigidas al electorado hispano en Estados Unidos.',
       edu: [['Maestría en Gestión Política', 'George Washington University', 2017]],
@@ -355,7 +358,7 @@ window.RIC = {
     },
     {
       id: 'crestrepo', code: '26GOV00617', name: 'Camilo Restrepo Duarte', country: 'Colombia', city: 'Medellín', nat: 'Colombiana',
-      level: 'vitrina', title: 'Analista político', since: 2026, areas: ['inteligencia'],
+      level: 'profesional', title: 'Analista político', since: 2026, areas: ['inteligencia'],
       langs: ['Español', 'Inglés (intermedio)'], skills: ['Mapeo de actores', 'Análisis de coyuntura', 'Escenarios'],
       bio: 'Analista político ingresado a la Red por la vía de estudiantes de la Escuela de Gobierno Goberna.',
       edu: [['Politólogo', 'Universidad de Antioquia', 2024], ['Programa de Inteligencia Política', 'Escuela de Gobierno Goberna', 2025]],
